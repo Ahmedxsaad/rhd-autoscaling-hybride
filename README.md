@@ -1,6 +1,6 @@
 # Agent hybride d'autoscaling de microservices
 
-**Projet 8 — Réseaux Haut Débit et Applications (INSAT, RT4, 2026-2027), encadré par Kamel Karoui.**
+**Projet 8 — Réseaux Haut Débit et Applications (INSAT, RT4, 2026-2027), encadré par  Monsieur Kamel Karoui.**
 
 Ce dépôt contient tout le nécessaire pour déployer et exécuter notre solution sur un seul poste Linux :
 
