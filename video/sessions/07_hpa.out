@@ -1,0 +1,14 @@
+Script started on 2026-12-01 06:00:35+01:00 [COMMAND="bash video/scenes/07_hpa.sh" <not executed on terminal>]
+
+[1;33m# Référence C1 : le HPA natif de Kubernetes (CPU du conteneur, cible 50 %)[0m
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ ./demo.sh hpa
+NAME                    REFERENCE                          TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+cartservice             Deployment/cartservice             cpu: 3%/50%    1         8         1          20s
+frontend                Deployment/frontend                cpu: 18%/50%   1         8         1          20s
+paymentservice          Deployment/paymentservice          cpu: 0%/50%    1         8         1          20s
+productcatalogservice   Deployment/productcatalogservice   cpu: 6%/50%    1         8         1          20s
+recommendationservice   Deployment/recommendationservice   cpu: 7%/50%    1         8         1          20s
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ ./demo.sh arreter
+Charge et agent arrêtés, 1 réplica par service piloté.
+
+Script done on 2026-12-01 06:01:06+01:00 [COMMAND_EXIT_CODE="0"]

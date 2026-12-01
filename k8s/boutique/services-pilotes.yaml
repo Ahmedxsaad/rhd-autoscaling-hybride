@@ -1,0 +1,65 @@
+# Services pilotés par l'autoscaler. requests = limits (QoS « Guaranteed ») : la capacité d'un réplica
+# est bien définie, et la cible du HPA natif (en % des requests) a le même sens que ρ* pour l'agent.
+# GOMAXPROCS=1 pour les services Go : évite le bridage CFS dû au ramasse-miettes multi-thread.
+# Sondes : délai de 5 s (au lieu de 1 s), sinon un réplica bridé est retiré du service en pleine rafale.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: frontend}
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          env: [{name: GOMAXPROCS, value: "1"}]
+          readinessProbe: {timeoutSeconds: 5}
+          livenessProbe: {timeoutSeconds: 5}
+          resources: {requests: {cpu: 150m, memory: 128Mi}, limits: {cpu: 150m, memory: 128Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: productcatalogservice}
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          env: [{name: GOMAXPROCS, value: "1"}]
+          readinessProbe: {timeoutSeconds: 5}
+          livenessProbe: {timeoutSeconds: 5}
+          resources: {requests: {cpu: 200m, memory: 128Mi}, limits: {cpu: 200m, memory: 128Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: cartservice}
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          readinessProbe: {timeoutSeconds: 5}
+          livenessProbe: {timeoutSeconds: 5}
+          resources: {requests: {cpu: 300m, memory: 128Mi}, limits: {cpu: 300m, memory: 128Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: recommendationservice}
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          readinessProbe: {timeoutSeconds: 5}
+          livenessProbe: {timeoutSeconds: 5}
+          resources: {requests: {cpu: 300m, memory: 450Mi}, limits: {cpu: 300m, memory: 450Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: paymentservice}
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          readinessProbe: {timeoutSeconds: 5}
+          livenessProbe: {timeoutSeconds: 5}
+          resources: {requests: {cpu: 200m, memory: 128Mi}, limits: {cpu: 200m, memory: 128Mi}}

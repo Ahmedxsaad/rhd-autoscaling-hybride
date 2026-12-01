@@ -1,0 +1,57 @@
+# Agent hybride (ns autoscaling). Moindre privilège (BNF07) : lecture des Deployments et écriture de la
+# seule sous-ressource scale, uniquement dans le namespace boutique.
+apiVersion: v1
+kind: Namespace
+metadata: {name: autoscaling}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: agent-hybride, namespace: autoscaling}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: agent-hybride, namespace: boutique}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments/scale]
+    verbs: [get, patch, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: agent-hybride, namespace: boutique}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: agent-hybride}
+subjects: [{kind: ServiceAccount, name: agent-hybride, namespace: autoscaling}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: agent-hybride, namespace: autoscaling, labels: {app: agent-hybride}}
+spec:
+  replicas: 0            # démarré par la campagne (ou par demo.sh) une fois sa configuration écrite
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: agent-hybride}}
+  template:
+    metadata: {labels: {app: agent-hybride}}
+    spec:
+      serviceAccountName: agent-hybride
+      terminationGracePeriodSeconds: 15
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, runAsNonRoot: true}
+      containers:
+        - name: agent
+          image: agent-hybride:1.0
+          imagePullPolicy: Never
+          env: [{name: CONFIG, value: /config/config.yaml}, {name: PYTHONUNBUFFERED, value: "1"}, {name: OMP_NUM_THREADS, value: "1"}]
+          # Sonde de vivacité : la boucle écrit un battement à chaque cycle (BNF02).
+          livenessProbe:
+            exec: {command: [python, -c, "import os,sys,time; sys.exit(time.time()-os.path.getmtime('/tmp/battement')>60)"]}
+            initialDelaySeconds: 60
+            periodSeconds: 15
+          resources: {requests: {cpu: 100m, memory: 200Mi}, limits: {cpu: "1", memory: 500Mi}}
+          volumeMounts:
+            - {name: config, mountPath: /config}
+            - {name: traces, mountPath: /traces}
+      volumes:
+        - {name: config, configMap: {name: agent-config}}
+        - {name: traces, hostPath: {path: /traces}}

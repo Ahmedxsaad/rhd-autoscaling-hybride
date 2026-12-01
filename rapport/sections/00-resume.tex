@@ -1,0 +1,36 @@
+\noindent\textbf{\color{bleu}RÉSUMÉ}\quad
+Le HPA de Kubernetes est réactif : il n'ajoute des réplicas qu'après avoir mesuré la surcharge, alors qu'un
+réplica met plusieurs secondes à devenir utile, et il ne voit que le CPU. Nous proposons un agent hybride
+d'autoscaling organisé en boucle MAPE-K, qui combine trois paradigmes : une prévision multi-horizon par
+\emph{gradient boosting} quantile, rendue fiable par une correction conforme (CQR) ; un contrôle prédictif
+simplifié (MPC) qui arbitre entre coût, déficit et stabilité ; et un plancher réactif prioritaire avec repli
+automatique si la prévision échoue. L'agent pilote cinq services d'Online Boutique, observés sans modification
+grâce au service mesh Linkerd, sur un cluster \emph{kind} local installé en une commande. Sur 57 exécutions
+(rafales, rampes, trace Wikipédia jamais vue, goulot du panier, panne injectée, balayage du quantile),
+l'hybride réduit, par rapport au HPA natif, la durée en violation du SLO de \val{apparie}{C4vsC1}{abs_violation_s}\,\%
+($p = \val{apparie}{C4vsC1}{p_violation_s}$) et la latence p95 de \val{apparie}{C4vsC1}{abs_p95_ms}\,\%
+($p = \val{apparie}{C4vsC1}{p_p95_ms}$), pour \val{apparie}{C4vsC1}{replicas_heures}\,\% de coût en plus. Il
+n'a aucune violation sur les rampes ni sur la trace inédite, alors que le HPA laisse saturer un service limité
+par la concurrence. L'ablation montre que la prévision apporte la latence, et les règles de sûreté la
+fiabilité et la stabilité.
+
+\vspace{3pt}\noindent\textbf{Mots-clés :} autoscaling ; microservices ; Kubernetes ; agent hybride ; prévision quantile ;
+prédiction conforme ; contrôle prédictif ; SLO ; latence de queue.
+
+\vspace{6pt}\noindent\textbf{\color{bleu}ABSTRACT}\quad
+The Kubernetes HPA is reactive: it adds replicas only after it measures overload, although a new replica needs
+several seconds to become useful, and it only sees CPU. We propose a hybrid autoscaling agent built as a MAPE-K
+loop that combines three paradigms: multi-horizon quantile gradient-boosting forecasts made reliable by
+conformalized quantile regression (CQR), a simplified model predictive controller (MPC) that trades off cost,
+deficit and stability, and a high-priority reactive floor with automatic fallback when the forecast fails. The
+agent controls five Online Boutique services, observed without code changes through the Linkerd service mesh,
+on a local \emph{kind} cluster installed with one command. Over 57 runs (bursts, ramps, an unseen Wikipedia
+trace, a cart bottleneck, an injected forecast outage and a quantile sweep), the hybrid agent reduces SLO
+violation time by \val{apparie}{C4vsC1}{abs_violation_s}\% ($p = \val{apparie}{C4vsC1}{pen_violation_s}$) and p95
+latency by \val{apparie}{C4vsC1}{abs_p95_ms}\% ($p = \val{apparie}{C4vsC1}{pen_p95_ms}$) compared with the native
+HPA, at \val{apparie}{C4vsC1}{replicas_heures}\% higher cost. It has no violation on ramps or on the unseen
+trace, while the HPA lets a concurrency-bound service saturate. The ablation shows that forecasting brings the
+latency gain, and the safety rules bring reliability and stability.
+
+\vspace{3pt}\noindent\textbf{Keywords:} autoscaling; microservices; Kubernetes; hybrid agent; quantile forecasting;
+conformal prediction; model predictive control; SLO; tail latency.

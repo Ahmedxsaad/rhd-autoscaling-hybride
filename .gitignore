@@ -1,0 +1,40 @@
+# Outils téléchargés et état local (régénérés par ./installer.sh)
+outils/
+.venv/
+__pycache__/
+*.pyc
+# Modèle entraîné (régénéré par experiences/entrainer_prevision.py, déterministe)
+agent/modele/*.pkl
+# Traces brutes volumineuses (les tableaux et figures, eux, sont versionnés)
+resultats/brut/
+resultats/*.log
+charge/profils/
+# LaTeX
+rapport/*.aux
+rapport/*.log
+rapport/*.out
+rapport/*.toc
+rapport/*.bbl
+rapport/*.blg
+rapport/*.synctex.gz
+rapport/*.fls
+rapport/*.fdb_latexmk
+# Vidéos : voix téléchargées, fichiers intermédiaires et MP4 (déposés sur le Drive, pas dans Git)
+video/voix/*.onnx
+video/voix/*.onnx.json
+video/travail/
+video/clips/
+video/*.mp4
+video/diapos/*.pdf
+video/diapos/png/
+video/diapos/*.aux
+video/diapos/*.log
+video/diapos/*.nav
+video/diapos/*.out
+video/diapos/*.snm
+video/diapos/*.toc
+
+# Documents de tiers volumineux (articles d'exemple fournis par l'encadrant)
+sujet/papiers-exemples/
+# Session de test de la chaîne vidéo
+video/sessions/essai.*

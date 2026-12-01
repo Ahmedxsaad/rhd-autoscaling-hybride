@@ -1,0 +1,133 @@
+\section{Banc d'essai et protocole expérimental}
+\label{sec:protocole}
+
+\subsection{Banc d'essai}
+Tout tourne sur un seul ordinateur portable (Intel Core i5-1235U, 12 threads, 32\,Go de RAM, Linux), conformément
+à la contrainte de l'énoncé. Le cluster \emph{kind} compte deux nœuds conteneurisés (Kubernetes 1.37). Le
+namespace \texttt{boutique} héberge Online Boutique v0.10.7~\cite{onlineboutique} : 11 microservices écrits en
+Go, C\#, Node.js, Python et Java, plus Redis. Le générateur d'origine est remplacé par notre Locust. Linkerd
+edge-26.10.2~\cite{linkerd} injecte un proxy dans chaque pod ; Prometheus collecte ses métriques (débit et
+histogrammes de latence par service) et celles de cAdvisor toutes les 5\,s. metrics-server alimente le HPA natif.
+Locust 2.47 s'exécute comme un \emph{Job} Kubernetes (namespace \texttt{bench}) : chaque utilisateur virtuel
+exécute environ une tâche par seconde selon le mélange du générateur officiel (accueil, devise, produit, ajout
+au panier, panier, commande), et chaque requête est journalisée avec sa latence. Agent, Locust et traces
+partagent un volume de l'hôte : les traces survivent à la destruction du cluster.
+
+\paragraph{Services pilotés.} Cinq services sont pilotés : \texttt{frontend}, \texttt{productcatalogservice},
+\texttt{cartservice}, \texttt{recommendationservice} et \texttt{paymentservice}. Leurs requêtes CPU sont égales à
+leurs limites, ce qui donne une capacité de réplica bien définie et la même signification à la cible du HPA (en
+\% de la requête) et à $\rho^\star$. Les services Go tournent avec \texttt{GOMAXPROCS=1}, pour éviter le bridage
+CFS que provoque un ramasse-miettes multi-thread sous un petit quota. Les autres services gardent un nombre fixe
+de réplicas et des limites larges, pour ne jamais être le goulot (\texttt{currencyservice}, appelé plusieurs fois
+par page, a 2 réplicas).
+
+\subsection{Calibration}
+\label{sec:calibration}
+Deux expériences fixent les paramètres de l'équation~(\ref{eq:besoin}) (tableau~\ref{tab:calibration}). Le délai
+de démarrage $\Tstart$ est la médiane de trois mises à l'échelle 1$\to$2, de l'ordre jusqu'au réplica prêt,
+proxy Linkerd compris. Pour les services limités par le CPU, $\mu_s$ vaut la limite divisée par le coût CPU
+d'une requête, mesuré en régime établi à 60 utilisateurs avec assez de réplicas pour éviter le bridage.
+
+La charge en paliers sur un seul réplica (figure~\ref{fig:calibration}) révèle un cas que le CPU ne voit pas.
+La latence de \texttt{cartservice} se dégrade au-delà de ~80\,req/s, alors que son CPU reste sous 20\,\% de sa
+limite. Le service est limité par la concurrence (pool de threads .NET et accès Redis), non par le calcul. Pour
+lui, $\mu_s$ est le débit du dernier palier avant le coude de latence, défini comme le premier palier à partir
+duquel au moins deux des trois paliers suivants dépassent 5 fois la latence à vide. Un HPA fondé sur le CPU, à
+une cible de 50\,\%, ne mettra donc jamais ce service à l'échelle.
+
+\begin{table}[t]
+\centering
+\caption{Calibration des services pilotés ($\Delta = 10$\,s).}
+\label{tab:calibration}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Service & Limite & ms CPU/req & $\mu_s$ (req/s) & $\Tstart$ & $\kstart$ \\
+\midrule
+frontend (Go)          & 0,15 & 2,85 & 52,7 & 15,0\,s & 2 \\
+productcatalog (Go)    & 0,20 & 0,21 & 946,8 & 3,1\,s & 1 \\
+cart (C\#)             & 0,30 & 0,96 & \textbf{82,1}$^\dagger$ & 26,0\,s & 3 \\
+recommendation (Py)    & 0,30 & 3,20 & 93,7 & 9,9\,s & 1 \\
+payment (Node)         & 0,20 & 1,26 & 159,3 & 4,1\,s & 1 \\
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize $^\dagger$ coude de latence (limité par la concurrence) ; autres : limite CPU / coût.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../resultats/figures/calibration.pdf}
+\caption{Charge en paliers sur un réplica. La latence de \texttt{cartservice} se dégrade alors que son CPU reste
+sous la cible de 50\,\% du HPA.}
+\label{fig:calibration}
+\end{figure}
+
+\subsection{Profils de charge}
+Chaque exécution commence par 90\,s de préchauffage, identiques pour toutes les configurations, suivies de
+390\,s de profil (figure~\ref{fig:profils}). Le niveau de base est de 8 utilisateurs et le pic de 60. Ce pic est
+limité par la puissance du poste : à 120 utilisateurs, le cluster consomme déjà plus de 3,5 cœurs, dont 1,5 pour
+les proxys Linkerd. Les profils sont : (i) \emph{rafales}, trois montées en 15 à 30\,s, d'amplitudes différentes et
+à des instants aléatoires ; (ii) \emph{rampes et plateaux} ; (iii) la \emph{trace Wikipédia} de la semaine 5,
+jamais vue à l'entraînement (généralisation) ; (iv) une charge \emph{normale} à laquelle s'ajoutent deux rafales
+centrées sur le panier, générées par un second Locust (propagation d'un goulot). Les profils dépendent d'une
+graine : toutes les configurations d'une même graine reçoivent exactement la même charge.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../resultats/figures/profils.pdf}
+\caption{Profils de charge (une graine par famille).}
+\label{fig:profils}
+\end{figure}
+
+\subsection{Configurations comparées}
+\begin{itemize}
+  \item \textbf{C1 HPA natif} : HPA \texttt{autoscaling/v2} de type \texttt{ContainerResource} sur le CPU du
+        conteneur applicatif~\cite{kep1610}, cible 50\,\% ($=\rho^\star$), comportement par défaut (descente
+        stabilisée sur 300\,s). Le type \texttt{Resource} habituel est incalculable ici, car le proxy Linkerd n'a
+        pas de requête CPU. L'agent ne fait qu'observer.
+  \item \textbf{C1b Plancher seul} : M4 + M6 seuls. Méthode classique, mais sur le même signal que l'agent :
+        elle sépare l'effet du signal de celui de la prévision.
+  \item \textbf{C2 Prédictif (règle)} : M1--M3 avec l'équation~(\ref{eq:regle}), sans plancher ni stabilisation.
+  \item \textbf{C3 Prédictif (MPC)} : M1--M3 avec l'équation~(\ref{eq:mpc}), sans plancher ni stabilisation
+        (\emph{IA seule}).
+  \item \textbf{C4 Hybride} : M1--M7, équation~(\ref{eq:arbitrage}).
+\end{itemize}
+L'ablation à trois bras exigée par l'énoncé correspond à C1 (classique seule), C3 (IA seule) et C4 (hybride).
+Toutes les configurations partagent $[r_{\min}, r_{\max}] = [1, 8]$, $\rho^\star = 0{,}5$, $\Delta = 10$\,s (pour
+l'agent), $H = 6$, $q = 0{,}9$, le SLO $L^\star = 500$\,ms sur $W = 30$\,s, les profils, les graines et le
+préchauffage.
+
+\subsection{Statistiques et campagnes}
+Avant chaque exécution, le banc est remis dans le même état : agent arrêté, HPA supprimés, 1 réplica par
+service piloté, puis 20\,s d'attente. L'ordre des configurations est tiré au hasard à chaque répétition, pour
+répartir le bruit de la machine (qui reste utilisée normalement) sur toutes les configurations. Une exécution
+ne démarre que lorsque la pression CPU de l'hôte (Linux PSI, part du temps où une tâche attend le processeur)
+est retombée sous 25\,\%. Cette pression est ensuite échantillonnée toutes les 5\,s et enregistrée comme
+variable de contrôle. La p95 du préchauffage, identique pour toutes les configurations, sert de témoin de
+bruit. La graine 11 de la campagne principale, perturbée par d'autres calculs lancés sur l'hôte, est conservée
+comme rodage et exclue des statistiques.
+Pour chaque métrique, on rapporte la moyenne et l'intervalle de confiance à 95\,\% (loi de Student) sur les
+graines. Comme toutes les configurations d'une même graine reçoivent la même charge, on compare aussi les
+configurations paire par paire, avec le test des rangs signés de Wilcoxon~\cite{wilcoxon}.
+Le tableau~\ref{tab:campagnes} liste les campagnes ; chaque exécution dure environ 9 minutes.
+
+\begin{table}[t]
+\centering
+\caption{Campagnes réalisées sur le cluster.}
+\label{tab:campagnes}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lXcc@{}}
+\toprule
+Campagne & Objet & Config. & Graines \\
+\midrule
+principale & rafales, comparaison complète & C1--C4, C1b & 4 \\
+repli & panne de prévision injectée de 150 à 330\,s & C3, C4 & 1 \\
+paliers & rampes et plateaux & C1, C3, C4 & 3 \\
+wikimedia & trace jamais vue (généralisation) & C1, C3, C4 & 3 \\
+panier & propagation d'un goulot (rafales ciblées) & C1, C4 & 2 \\
+quantile & balayage $q \in \{0{,}5 ; 0{,}8 ; 0{,}95 ; 0{,}99\}$ & C4 & 2 \\
+\bottomrule
+\end{tabularx}
+\end{table}

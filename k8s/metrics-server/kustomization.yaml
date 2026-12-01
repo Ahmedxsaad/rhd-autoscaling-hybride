@@ -1,0 +1,11 @@
+# metrics-server v0.9.1 (requis par le HPA natif, configuration C1). kind utilise des certificats kubelet auto-signés.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - metrics-server-v0.9.1.yaml
+patches:
+  - target: {kind: Deployment, name: metrics-server}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --kubelet-insecure-tls

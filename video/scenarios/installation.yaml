@@ -1,0 +1,108 @@
+# Vidéo 1 — installation et tests (≤ 10 min). Visuels : diapos, vraies sessions de terminal, figures.
+# Les mots techniques sont écrits pour être bien prononcés par la voix de synthèse.
+- image: video/diapos/png/diapo-1.png
+  texte: >
+    Bonjour. Cette vidéo montre l'installation et les tests de notre agent hybride d'autoscaling de
+    microservices, réalisé à l'INSAT dans le cadre du cours Réseaux haut débit et applications.
+    Nous allons installer la solution à partir de zéro, vérifier le déploiement, puis voir l'agent en action.
+
+- image: video/diapos/png/diapo-2.png
+  texte: >
+    Le système est une boucle fermée. Un générateur de charge, locusse, envoie des requêtes à l'application
+    Online Boutique de Google, déployée sur un cluster Kubernetes local. Le service mesh linkeur dé mesure le
+    débit et la latence de chaque service, que Prometheus collecte toutes les cinq secondes. Toutes les dix
+    secondes, notre agent prévoit la charge avec une borne d'incertitude, choisit le nombre de réplicas par
+    contrôle prédictif, puis applique un plancher réactif de sécurité avant d'écrire la décision dans Kubernetes.
+
+- terminal: 01_presentation
+  titre: "1. Le projet"
+  texte: >
+    Tout le projet tient dans un seul dossier. Les outils sont téléchargés dans ce dossier, et rien n'est
+    installé sur le système. Le fichier de configuration contient les paramètres de l'agent : la période de
+    dix secondes, l'horizon de prévision, le quantile, et la capacité mesurée de chaque service.
+
+- terminal: 02_installation
+  titre: "2. Installation à partir de zéro"
+  acceleration_terminal: 10
+  pause_max: 0.6
+  texte: >
+    On part d'une machine propre : le script nettoyer supprime le cluster. Ensuite, une seule commande installe
+    tout, en sept étapes. Elle télécharge kaïnde, kubectl et linkeur dé dans le dossier du projet, en vérifiant
+    leurs empreintes ; ici, ils sont déjà présents et sont réutilisés. Elle crée ensuite un cluster de deux nœuds, installe linkeur dé, metrics server, Prometheus et Grafana, puis déploie les onze
+    microservices d'Online Boutique. Enfin, elle construit l'image de l'agent et la charge dans le cluster. Le
+    script est idempotent : on peut le relancer sans risque. La vidéo est accélérée dix fois ; le compteur en
+    haut à droite indique le temps réel.
+
+- terminal: 03_verification
+  titre: "3. Vérification"
+  texte: >
+    Le script vérifier contrôle le déploiement point par point : les deux nœuds, linkeur dé, les onze services,
+    les métriques dans Prometheus, l'image et le modèle de l'agent. Il lance aussi les quinze tests de contrat
+    des modules de décision, et vérifie le principe du moindre privilège : l'agent peut modifier le nombre de
+    réplicas, mais ne peut rien supprimer, ni agir hors de son espace de noms.
+
+- terminal: 04_etat
+  titre: "4. État du cluster"
+  texte: >
+    La commande démo état résume la plate-forme : le plan de contrôle linkeur dé, la boutique, l'observabilité
+    et l'agent. La boutique répond bien à travers le service mesh.
+
+- terminal: 05_agent
+  titre: "5. L'agent hybride face à des rafales"
+  acceleration_terminal: 6
+  texte: >
+    On démarre maintenant l'agent hybride, puis on envoie une charge réelle avec trois rafales. À chaque cycle,
+    l'agent affiche, pour chaque service, le débit mesuré, la latence, les réplicas prêts, et la borne haute
+    prévue. La colonne r pred est la décision du contrôle prédictif, r react celle du plancher réactif, et r
+    cible la consigne finale. Le début d'une rafale tirée au hasard n'est pas prévisible ; mais dès les premiers
+    cycles de la montée, la prévision l'extrapole, et l'agent ajoute des réplicas au frontend et au panier avant
+    que la charge n'atteigne son pic. Après la rafale, la descente est progressive, un réplica à la
+    fois, pour éviter les oscillations. La vidéo est accélérée six fois.
+
+- image: video/clips/tableau_de_bord_05.png
+  texte: >
+    Voici les mêmes minutes vues par Prometheus : la charge, la latence du frontend comparée au seuil de
+    cinq cents millisecondes, et le nombre de réplicas de chaque service. Pendant les trois rafales, la latence
+    reste sous le seuil : l'agent a monté le frontend jusqu'à quatre réplicas, puis l'a redescendu pas à pas.
+
+- terminal: 06_repli
+  titre: "6. Test du garde-fou : panne de la prévision"
+  acceleration_terminal: 6
+  texte: >
+    Le garde-fou doit être testé. On redémarre l'agent en injectant une panne du module de prévision entre la
+    soixantième et la cent-quatre-vingtième seconde. Pendant ce temps, l'agent est en mode repli, affiché en
+    jaune : la consigne suit le plancher réactif, et la boucle continue sans interruption. Le repli couvre
+    aussi les deux premières minutes, le temps que l'historique de la prévision se remplisse. À la fin de la
+    panne, l'agent revient en mode nominal.
+
+- terminal: 07_hpa
+  titre: "7. Référence : le HPA natif"
+  texte: >
+    Pour comparer, la commande démo H P A remplace l'agent par l'autoscaler natif de Kubernetes, réglé sur le
+    processeur avec la même cible et les mêmes bornes. Or, la calibration l'a montré, le panier sature alors que
+    son processeur reste bas : le H P A ne le met donc jamais à l'échelle, ce que confirme notre campagne
+    dédiée au panier.
+
+- terminal: 08_resultats
+  titre: "8. Analyse des campagnes"
+  texte: >
+    Enfin, le script d'analyse relit les traces des cinquante-sept exécutions et calcule, pour chaque
+    configuration, les latences p quatre-vingt-quinze et p quatre-vingt-dix-neuf, la durée de violation du
+    S L O, le coût en réplicas-heures et la stabilité, avec des intervalles de confiance. Un second script
+    compare les configurations deux à deux, sur la même charge, avec un test de Wilcoxon, et produit les
+    chiffres et les tableaux du rapport.
+
+- image: video/diapos/png/diapo-3.png
+  texte: >
+    Les résultats, en bref. Sur douze paires d'exécutions soumises exactement à la même charge, l'agent hybride
+    réduit de trente-neuf pour cent la durée de violation du S L O par rapport au H P A natif, et de dix-huit
+    pour cent la latence p quatre-vingt-quinze ; les deux écarts sont statistiquement significatifs. Sur les
+    rampes et sur une trace Wikipédia jamais vue à l'entraînement, il ne viole jamais le S L O. Quand la
+    prévision tombe en panne, le plancher prend le relais : quinze secondes de violation, contre quarante-cinq
+    pour la prévision seule. Le prix à payer est un coût en réplicas supérieur de quarante pour cent, que le
+    quantile permet de régler.
+
+- image: video/diapos/png/diapo-4.png
+  texte: >
+    Pour résumer : une commande pour installer, une pour vérifier, une pour démontrer, et une pour tout
+    supprimer. Le code, les traces et le rapport sont dans le dépôt. Merci de votre attention.

@@ -1,0 +1,128 @@
+% Diapositives du pitch (≤ 3 min, 16:9), rendues en PNG 1920×1080 par pdftoppm.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french,provide=*]{babel}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usetikzlibrary{arrows.meta,positioning}
+\usetheme[progressbar=none, sectionpage=none, numbering=none]{metropolis}
+\definecolor{bleuRT}{RGB}{0,72,132}
+\definecolor{orangeRT}{RGB}{230,115,0}
+\definecolor{vertRT}{RGB}{44,160,44}
+\definecolor{rougeRT}{RGB}{214,39,40}
+\setbeamercolor{frametitle}{bg=bleuRT, fg=white}
+\setbeamercolor{background canvas}{bg=white}
+\input{../../rapport/chiffres.tex}
+\newcommand{\tuile}[3]{\begin{beamercolorbox}[wd=0.95\linewidth,sep=6pt,rounded=true,center]{tuile}
+  \centering{\fontsize{26}{28}\selectfont\bfseries\color{#1}#2\par}\vspace{3pt}{\small #3\par}\end{beamercolorbox}}
+\setbeamercolor{tuile}{bg=gray!8}
+\newcommand{\oui}{{\color{vertRT}\large\checkmark}}
+\newcommand{\non}{{\color{rougeRT}\large$\times$}}
+\newcommand{\bof}{{\color{orangeRT}\large$\sim$}}
+
+\begin{document}
+
+% 1 — accroche
+\begin{frame}[plain]
+  \centering
+  \includegraphics[height=1.1cm]{../../rapport/figures/insat.png}\hfill
+  \includegraphics[height=1.1cm]{../../rapport/figures/univcarthage.png}\par\vspace{1.1cm}
+  {\LARGE\bfseries\color{bleuRT} Quand la charge explose,\\[4pt] Kubernetes arrive trop tard.\par}
+  \vspace{0.7cm}
+  {\large Agent hybride d'autoscaling de microservices\par}
+  \vspace{0.2cm}
+  {\small prévoir \textbullet{} décider \textbullet{} protéger\par}
+  \vfill
+  {\footnotesize M. A. Jebari, S. Koubaa, A. Yengui, A. Ben Rejeb, S. Hmaidi, A. Saad, S. Maddeh, Y. Rejeb
+   — INSAT, encadrant : Kamel Karoui\par}
+\end{frame}
+
+% 2 — problème
+\begin{frame}{Le problème : un autoscaler réactif et aveugle}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\tuile{rougeRT}{Réactif}{le HPA attend de \emph{mesurer} la surcharge,\\ puis un réplica met jusqu'à 26\,s à démarrer}
+\column{0.48\textwidth}
+\tuile{rougeRT}{Aveugle}{il ne voit que le CPU : notre panier sature\\ avec un CPU presque inactif}
+\end{columns}
+\vspace{0.8cm}
+\centering{\large Résultat : la latence de queue explose pendant les rafales,\\ et les objectifs de service (SLO) sont violés.}
+\end{frame}
+
+% 3 — solution
+\begin{frame}{Notre solution : trois paradigmes dans une seule boucle}
+\centering
+\begin{tikzpicture}[font=\normalsize, >=Stealth,
+  b/.style={draw, rounded corners=4pt, align=center, text width=3.6cm, minimum height=2.3cm, inner sep=6pt, line width=0.8pt}]
+  \node[b, fill=blue!8]   (p) at (0,0)   {\textbf{Prévoir}\\[3pt]\small IA : prévision quantile\\ + correction conforme\\ (incertitude calibrée)};
+  \node[b, fill=orange!12] (d) at (4.6,0) {\textbf{Décider}\\[3pt]\small contrôle prédictif :\\ coût, déficit\\ et stabilité};
+  \node[b, fill=green!12] (s) at (9.2,0) {\textbf{Protéger}\\[3pt]\small plancher réactif\\ prioritaire, repli\\ si la prévision échoue};
+  \draw[->, line width=1.2pt] (p) -- (d); \draw[->, line width=1.2pt] (d) -- (s);
+  \node[below=0.5cm of d, align=center] {\small toutes les 10\,s, pour chaque microservice, à partir des métriques du service mesh Linkerd};
+\end{tikzpicture}
+\end{frame}
+
+% 4 — démonstration sur une trace réelle
+\begin{frame}{Sur une trace Wikipédia réelle, jamais vue à l'entraînement}
+\centering
+\includegraphics[height=0.84\textheight]{../clips/pitch_comparaison.png}
+\end{frame}
+
+% 5 — résultats chiffrés
+\begin{frame}{Les résultats : 57 exécutions, comparaisons sur la même charge}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\tuile{vertRT}{$-$\val{apparie}{C4vsC1}{abs_violation_s}\,\%}{temps de violation du SLO\\ vs HPA ($p = \val{apparie}{C4vsC1}{p_violation_s}$)}
+\column{0.32\textwidth}
+\tuile{vertRT}{$-$\val{apparie}{C4vsC1}{abs_p95_ms}\,\%}{latence p95\\ vs HPA ($p = \val{apparie}{C4vsC1}{p_p95_ms}$)}
+\column{0.32\textwidth}
+\tuile{vertRT}{$\div$\,3}{de violations en cas de panne\\ de prévision, vs IA seule}
+\end{columns}
+\vspace{0.4cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\tuile{vertRT}{0\,s}{de violation sur les rampes\\ et sur la trace inédite}
+\column{0.48\textwidth}
+\tuile{orangeRT}{+\val{apparie}{C4vsC1}{replicas_heures}\,\%}{de réplicas : le prix de la sûreté,\\ réglable par un seul paramètre ($q$)}
+\end{columns}
+\end{frame}
+
+% 6 — comparaison avec l'existant
+\begin{frame}{Face aux solutions existantes}
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & Anticipe & Incertitude & Garde-fou & Par micro- & Ouvert, \\
+ &          & calibrée    &           & service    & local \\
+\midrule
+HPA natif (Kubernetes)      & \non & \non & \oui & \non & \oui \\
+KEDA                        & \non & \non & \oui & \bof & \oui \\
+AWS Predictive Scaling      & \oui & \non & \bof & \non & \non \\
+Google Autopilot            & \bof & \oui & \oui & \non & \non \\
+FIRM, Sinan (recherche)     & \bof & \non & \non & \oui & \bof \\
+\midrule
+\textbf{Notre agent hybride} & \oui & \oui & \oui & \oui & \oui \\
+\bottomrule
+\end{tabular}\par
+\vspace{0.35cm}
+{\footnotesize HPA mesuré sur notre banc ; autres systèmes d'après leur documentation et leurs publications.}
+\end{frame}
+
+% 7 — clôture
+\begin{frame}[plain]
+\centering
+\vspace{1.2cm}
+{\LARGE\bfseries\color{bleuRT} Anticiper quand c'est possible,\\[4pt] réagir quand il le faut.\par}
+\vspace{0.9cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}\centering{\Large\bfseries 1}\\ commande pour tout installer
+\column{0.32\textwidth}\centering{\Large\bfseries \val{principal}{C4_hybride}{decision_ms}\,ms}\\ par décision, un seul pod
+\column{0.32\textwidth}\centering{\Large\bfseries 100\,\%}\\ des décisions tracées et expliquées
+\end{columns}
+\vfill
+{\footnotesize Projet 8 — Réseaux Haut Débit et Applications, INSAT 2026-2027\par}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,24 @@
+Script started on 2026-12-01 06:13:16+01:00 [COMMAND="bash video/scenes/01_presentation.sh" <not executed on terminal>]
+
+[1;33m# Le projet : un dossier autonome, rien n'est installé sur le système[0m
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ ls
+agent	cluster  env.sh       installer.sh  nettoyer.sh  rapport    requirements.txt  scripts  verifier.sh
+charge	demo.sh  experiences  k8s	    outils	 README.md  resultats	      sujet    video
+
+[1;33m# Les paramètres de l'agent hybride[0m
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ sed -n '4,10p;19,24p' agent/config.yaml
+strategie: hybride          # observateur (C1, HPA natif) | reactif (C1b) | regle (C2) | mpc (C3) | hybride (C4)
+periode_s: 10               # Δ : période de la boucle
+horizon: 6                  # H : nombre de pas prévus (H·Δ > T_start)
+quantile: 0.9               # q : borne haute de la prévision
+rho_cible: 0.5              # ρ* : taux d'utilisation visé par réplica (= cible du HPA natif, 50 %)
+r_min: 1
+r_max: 8
+# CPU pour frontend, catalogue, recommandation, paiement ; coude de latence pour le panier (limité par la concurrence).
+mu: {frontend: 52.7, productcatalogservice: 946.8, cartservice: 82.1, recommendationservice: 93.7, paymentservice: 159.3}
+
+# T_start mesuré (s, médiane de 3 essais) : la décision prédictive regarde au-delà de k_start = ceil(T_start/Δ) pas.
+t_start_s: {frontend: 15.0, productcatalogservice: 3.1, cartservice: 26.0, recommendationservice: 9.9, paymentservice: 4.1}
+
+
+Script done on 2026-12-01 06:13:27+01:00 [COMMAND_EXIT_CODE="0"]

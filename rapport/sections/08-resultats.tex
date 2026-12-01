@@ -1,0 +1,228 @@
+\section{Résultats}
+\label{sec:resultats}
+
+% Les nombres viennent de rapport/chiffres.tex et rapport/generes/*.tex (experiences/chiffres_rapport.py).
+
+Les 57 exécutions prévues ont toutes abouti (environ 8,8 minutes chacune). Sauf mention contraire, les
+valeurs sont des moyennes sur les graines, avec la demi-largeur de l'intervalle de confiance à 95\,\%.
+
+\subsection{Campagne principale : rafales}
+\label{sec:res-principal}
+Le tableau~\ref{tab:principal} et la figure~\ref{fig:barres-principal} résument la campagne principale. En
+moyenne, l'hybride C4 réduit la durée en violation par rapport au HPA natif
+(\val{principal}{C4_hybride}{violation_s} contre \val{principal}{C1_hpa}{violation_s}\,s) ainsi que le nombre
+d'épisodes de violation et la p95 (\val{principal}{C4_hybride}{p95_ms} contre
+\val{principal}{C1_hpa}{p95_ms}\,ms). Les intervalles de confiance se recouvrent pourtant largement : la
+variabilité entre graines est du même ordre que les écarts entre configurations. Deux causes s'ajoutent.
+Les rafales tombent à des instants aléatoires, plus ou moins défavorables selon la graine. Surtout, le bruit
+de l'hôte est important : dans les mêmes conditions (préchauffage à 1 réplica et 8 utilisateurs), la p95 du
+préchauffage varie de 36 à 592\,ms d'une exécution à l'autre. Comme toutes les configurations d'une même graine
+reçoivent exactement la même charge, la comparaison appariée par graine est la bonne lecture. Elle est nette :
+C4 a moins de violation que le HPA dans \val{principal}{C4vsC1}{mieux_violation_s} graines.
+
+Ce gain a un prix : C4 est la configuration la plus coûteuse (\val{principal}{C4_hybride}{replicas_heures}
+contre \val{principal}{C1_hpa}{replicas_heures}\,réplica$\cdot$h, soit \val{principal}{C4_hybride}{replicas_moyens}
+réplicas en moyenne sur les cinq services pilotés contre \val{principal}{C1_hpa}{replicas_moyens}). Il change
+aussi plus souvent de consigne : \val{principal}{C4_hybride}{changements_par_h} changements par heure pour cinq
+services, soit environ un toutes les deux minutes par service, contre \val{principal}{C1_hpa}{changements_par_h}
+pour le HPA, dont la fenêtre de 300\,s bloque presque toutes les descentes. La figure~\ref{fig:chrono-principal}
+montre le mécanisme : le HPA ne passe le \texttt{frontend} à 2 réplicas qu'au cœur de la deuxième rafale, alors
+que les configurations prédictives montent dès le début de la première. Ce retard n'est pas une panne de
+mesure : un essai de contrôle, avec le même HPA et une rafale réelle, montre que ses métriques restent valides
+(condition \texttt{ValidMetricFound}) et que l'utilisation CPU du \texttt{frontend} à 1 réplica plafonne
+autour de 50\,\% de sa requête pendant la montée, soit la cible, sous le seuil de déclenchement de 55\,\% que
+fixe la tolérance de 10\,\%. Le HPA se comporte comme prévu ; c'est le CPU moyen qui sous-estime la
+saturation, car la latence se dégrade déjà par mise en file et par les appels aux services en aval.
+
+\begin{table*}[t]
+\centering
+\caption{Campagne principale (profil à rafales, graines 12 à 15) : moyenne $\pm$ demi-largeur de l'intervalle
+de confiance à 95\,\% (en gras : meilleure moyenne). Violation : durée cumulée pendant laquelle la p95 glissante
+sur 30\,s dépasse $L^\star = 500$\,ms ; épisodes : nombre de passages au-dessus du seuil ; coût : réplicas-heures
+des cinq services pilotés ; chang./h : changements de consigne par heure, tous services pilotés.}
+\label{tab:principal}
+\small
+\input{generes/tab_principal}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../resultats/figures/barres_principal_rafales.pdf}
+\caption{Campagne principale : moyennes et intervalles de confiance à 95\,\%.}
+\label{fig:barres-principal}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../resultats/figures/chronogramme_principal_rafales_g12.pdf}
+\caption{Une exécution de la campagne principale (graine 12) : charge offerte, réplicas prêts de deux services
+et p95 glissante (échelle logarithmique ; en pointillés rouges, le seuil $L^\star$).}
+\label{fig:chrono-principal}
+\end{figure}
+
+\subsection{Ablation à trois bras}
+\label{sec:res-ablation}
+Pour gagner en puissance statistique, le tableau~\ref{tab:apparie} regroupe toutes les paires (campagne,
+graine) où deux configurations ont reçu la même charge, et applique le test des rangs signés de Wilcoxon.
+
+\begin{table}[t]
+\centering
+\caption{Comparaisons appariées sur toutes les campagnes. Écart : variation relative de la somme sur les
+paires ; M/É/P : nombre de paires où la première configuration fait mieux, aussi bien, moins bien ;
+$p$ : test de Wilcoxon bilatéral (en gras : $p < 0{,}05$). Avec 4 paires, $p$ ne peut pas descendre sous 0,125.}
+\label{tab:apparie}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\input{generes/tab_apparie}
+\end{table}
+
+\paragraph{Hybride contre classique (C4 vs C1).} Sur \val{apparie}{C4vsC1}{paires} paires, l'hybride réduit
+la durée totale en violation de \val{apparie}{C4vsC1}{abs_violation_s}\,\% ($p = \val{apparie}{C4vsC1}{p_violation_s}$ ;
+mieux dans 9 paires, égal dans 2, moins bien dans 1) et la p95 de \val{apparie}{C4vsC1}{abs_p95_ms}\,\%
+($p = \val{apparie}{C4vsC1}{p_p95_ms}$). La p99 baisse aussi (\val{apparie}{C4vsC1}{p99_ms}\,\%), sans
+significativité. En contrepartie, le coût augmente de \val{apparie}{C4vsC1}{replicas_heures}\,\% dans toutes les
+paires.
+
+\paragraph{IA seule contre classique (C3 vs C1).} La prévision seule réduit nettement la p95
+(\val{apparie}{C3vsC1}{p95_ms}\,\%, $p = \val{apparie}{C3vsC1}{p_p95_ms}$), mais pas de façon fiable les
+violations : mieux dans 5 paires, moins bien dans 4. Sans plancher, une prévision en retard ou trop basse
+laisse un service sous-dimensionné, et rien ne le rattrape.
+
+\paragraph{Hybride contre IA seule (C4 vs C3).} Le plancher et la stabilisation ne changent pas
+significativement la latence moyenne, mais ils suppriment des cas défavorables (violation
+\val{apparie}{C4vsC3}{violation_s}\,\%, moins bien dans une seule paire sur 10) et réduisent de
+\val{apparie}{C4vsC3}{abs_changements_par_h}\,\% le nombre de changements de consigne ($p =
+\val{apparie}{C4vsC3}{p_changements_par_h}$, dans les 10 paires), pour +\val{apparie}{C4vsC3}{replicas_heures}\,\% de
+coût. Le plancher seul (C1b), qui utilise le même signal que l'agent, ne fait qu'un peu mieux que le HPA :
+l'essentiel du gain ne vient pas du signal mais de la prévision, et la fiabilité vient du plancher.
+
+\subsection{Autres profils et généralisation}
+\label{sec:res-autres}
+Le tableau~\ref{tab:campagnes-res} donne les autres campagnes. Sur les \emph{rampes et plateaux}, C4 n'a
+aucune violation sur les trois graines, contre \val{paliers}{C1_hpa}{violation_s}\,s pour le HPA et
+\val{paliers}{C3_mpc}{violation_s}\,s pour l'IA seule ; sa p99 est deux fois plus basse que celle du HPA
+(\val{paliers}{C4_hybride}{p99_ms} contre \val{paliers}{C1_hpa}{p99_ms}\,ms). Une montée progressive est le cas
+favorable à la prévision : la tendance est visible avant que la capacité ne manque.
+
+Sur la \emph{trace Wikipédia} de la semaine 5, jamais vue à l'entraînement, C4 n'a aucune violation non plus
+(\val{wikimedia}{C1_hpa}{violation_s}\,s pour le HPA, \val{wikimedia}{C3_mpc}{violation_s}\,s pour l'IA seule),
+et sa p99 vaut \val{wikimedia}{C4_hybride}{p99_ms}\,ms contre \val{wikimedia}{C1_hpa}{p99_ms}\,ms pour le HPA.
+La couverture en ligne de la borne haute y est de \val{wikimedia}{C4_hybride}{couverture}\,\%, comparable à
+celle des rafales (\val{principal}{C4_hybride}{couverture}\,\%) : le modèle généralise à une forme de charge
+réelle qu'il n'a pas vue. Dans les deux cas, le coût reste le point faible : +\val{paliers}{C4vsC1}{replicas_heures}\,\% et
++\val{wikimedia}{C4vsC1}{replicas_heures}\,\% par rapport au HPA.
+
+\begin{table}[t]
+\centering
+\caption{Rampes et plateaux (3 graines), trace Wikipédia jamais vue (3 graines) et rafales centrées sur le
+panier (2 graines) : moyenne $\pm$ demi-IC 95\,\%.}
+\label{tab:campagnes-res}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{\input{generes/tab_campagnes}}
+\end{table}
+
+\subsection{Propagation d'un goulot : le panier}
+\label{sec:res-panier}
+Avec des rafales supplémentaires centrées sur le panier, le HPA ne met jamais \texttt{cartservice} à l'échelle :
+il reste à 1 réplica dans les deux graines, car son CPU reste loin de la cible de 50\,\%
+(section~\ref{sec:calibration}). L'agent, dont la capacité $\mu_s$ est exprimée en débit, le monte à 3 réplicas
+(figure~\ref{fig:chrono-panier}). La durée en violation passe de \val{panier}{C1_hpa}{violation_s} à
+\val{panier}{C4_hybride}{violation_s}\,s en moyenne, mais l'effet n'est pas régulier : sur la graine 41, C4 viole
+le SLO pendant 20\,s à la fin de la seconde rafale, alors que le HPA ne le viole pas. Ces rafales montent en 8\,s,
+bien plus vite que le délai de démarrage du panier ($\Tstart = 26$\,s) : les réplicas ajoutés arrivent après le
+pic, et un réplica .NET qui vient de démarrer répond probablement plus lentement à ses premières requêtes
+(compilation à la volée). Avec deux graines, cette campagne montre le
+mécanisme (le signal CPU est aveugle, le débit ne l'est pas) plus qu'un gain mesurable.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../resultats/figures/chronogramme_panier_normale_g41.pdf}
+\caption{Rafales centrées sur le panier (graine 41) : le HPA laisse \texttt{cartservice} à 1 réplica, l'agent le
+monte à 3.}
+\label{fig:chrono-panier}
+\end{figure}
+
+\subsection{Test du repli}
+\label{sec:res-repli}
+Une panne de la prévision est injectée pendant 180\,s, sur les deux premières rafales
+(figure~\ref{fig:chrono-repli}, tableau~\ref{tab:repli}). C4 détecte l'échec à chaque cycle et passe en mode
+repli (\val{repli}{C4_hybride}{repli_pct}\,\% des cycles) : le plancher continue de suivre la charge et monte le
+\texttt{frontend} jusqu'à 4 réplicas. Privé de prévision, C3 garde sa dernière consigne et laisse le
+\texttt{frontend} à 1 réplica jusqu'au retour de la prévision. Résultat : \val{repli}{C4_hybride}{violation_s}\,s de
+violation pour C4 contre \val{repli}{C3_mpc}{violation_s}\,s pour C3. Les 15\,s de C4 tombent au début de la
+première rafale : en repli, l'agent redevient réactif et en subit le retard. C'est le comportement attendu
+d'une dégradation gracieuse. Ce test n'a qu'une graine : il démontre le mécanisme, sans valeur statistique.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../resultats/figures/chronogramme_repli_rafales_g51.pdf}
+\caption{Test du repli (graine 51). Zone rouge : prévision en panne. C4 continue de monter grâce au plancher ;
+C3 reste figé.}
+\label{fig:chrono-repli}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Panne de prévision injectée pendant 180\,s (graine 51, une exécution par configuration). Repli : part
+des cycles où C4 a remplacé la consigne prédictive par le plancher.}
+\label{tab:repli}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{generes/tab_repli}
+\end{table}
+
+\subsection{Compromis coût--SLO et choix du quantile}
+\label{sec:res-quantile}
+La figure~\ref{fig:cout-slo} place chaque exécution dans le plan coût--violation : le HPA occupe le coin bas
+coût, l'hybride le coin haut coût, avec moins de violations dans chaque paire. Le balayage de $q$
+(tableau~\ref{tab:quantile}) montre que $q$ règle ce compromis. Le coût croît avec $q$, de
+\val{quantile-q0.5}{C4_hybride}{replicas_heures} à \val{quantile-q0.99}{C4_hybride}{replicas_heures}\,réplica$\cdot$h.
+Avec la médiane ($q = 0{,}5$), l'agent viole le SLO pendant \val{quantile-q0.5}{C4_hybride}{violation_s}\,s ; dès
+$q = 0{,}8$, plus aucune violation sur ces deux graines. La couverture en ligne suit $q$ dans le bon ordre, mais
+reste 7 à 14 points sous la valeur nominale (\val{quantile-q0.8}{C4_hybride}{couverture}\,\% pour
+$q = 0{,}8$, \val{principal}{C4_hybride}{couverture}\,\% pour $q = 0{,}9$, contre 87,2\,\% hors ligne). En boucle
+fermée, les décisions de l'agent modifient la latence et donc le débit des utilisateurs Locust, et les mesures
+en direct sont plus bruitées que les séries d'entraînement. Le plancher compense ce défaut de couverture. Ces
+deux graines ont tourné la nuit, sur un hôte moins chargé que pendant la campagne principale (pression CPU
+moyenne de 4\,\% contre 5 à 8\,\%) : la ligne $q = 0{,}9$ n'est donc pas directement comparable. Sur ces données,
+$q = 0{,}8$ serait le meilleur compromis.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../resultats/figures/cout_slo.pdf}
+\caption{Coût et durée en violation par exécution (campagne principale) et effet du quantile $q$ pour C4.}
+\label{fig:cout-slo}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Balayage du quantile $q$ pour C4 (graines 61 et 62 ; $^\dagger$ : campagne principale, graines 12 à 15,
+hôte plus chargé). Couv. : couverture, part des cycles où le débit réalisé à $t+\kstart$ reste sous la borne prévue.}
+\label{tab:quantile}
+\small
+\input{generes/tab_quantile}
+\end{table}
+
+\subsection{Prévision en ligne et surcoût de l'agent}
+\label{sec:res-surcout}
+La figure~\ref{fig:prevision-en-ligne} compare, pour le \texttt{frontend}, le débit mesuré à la borne haute
+prévue $\kstart$ pas plus tôt. Le début d'une rafale tirée au hasard n'est pas prévisible : la borne le rate
+d'un cycle. Elle extrapole ensuite la montée, ce qui fait gagner un à deux cycles sur une méthode purement
+réactive, qui attend de mesurer la charge. Elle dépasse le pic, puis retombe avec un cycle de retard : cette
+prudence explique une partie du surcoût. Toutes campagnes confondues, la couverture en ligne de C4 est de
+\val{toutes}{C4_hybride}{couverture}\,\% ; elle est la plus faible pour \texttt{cartservice}
+(\val{toutes}{C4_hybride}{couverture_cartservice}\,\%) et la plus élevée pour \texttt{recommendationservice}
+(\val{toutes}{C4_hybride}{couverture_recommendationservice}\,\%).
+
+Le surcoût de l'agent est négligeable : un cycle complet prend \val{principal}{C4_hybride}{decision_ms}\,ms pour
+cinq services, dont \val{principal}{C4_hybride}{prevision_ms}\,ms de prévision ; le reste est surtout le temps des
+requêtes Prometheus. Cela représente moins de 1\,\% de la période $\Delta = 10$\,s.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../resultats/figures/prevision_en_ligne.pdf}
+\caption{Prévision en ligne du débit du \texttt{frontend} (C4, graine 12). La borne haute est tracée à l'instant
+qu'elle prévoit ($t+\kstart$) : elle rate le début des rafales, puis extrapole la montée.}
+\label{fig:prevision-en-ligne}
+\end{figure}

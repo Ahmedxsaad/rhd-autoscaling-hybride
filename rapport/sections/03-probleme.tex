@@ -1,0 +1,24 @@
+\section{Formulation du problème}
+\label{sec:probleme}
+
+Soit $\mathcal{S}$ l'ensemble des services pilotés. Pour $s \in \mathcal{S}$, $\lambda_s(t)$ désigne le débit
+de requêtes entrantes mesuré au cycle $t$ (période $\Delta$), $r_s(t)$ le nombre de réplicas demandés et
+$\mu_s$ le débit soutenable par un réplica, mesuré expérimentalement. Avec un taux d'utilisation cible
+$\rho^\star \in (0,1)$, qui ménage une marge, le besoin associé à une charge $\lambda$ vaut :
+\begin{equation}
+  n_s(\lambda) = \left\lceil \frac{\lambda}{\rho^\star \mu_s} \right\rceil .
+  \label{eq:besoin}
+\end{equation}
+Toute consigne est bornée par $[r_{\min}, r_{\max}]$. Une consigne décidée au cycle $t$ n'apporte de capacité
+qu'après $\Tstart$, soit $\kstart = \lceil \Tstart / \Delta \rceil$ cycles ; une suppression, en revanche, est
+immédiate.
+
+\paragraph{SLO.} La qualité de service est mesurée côté client par la latence de bout en bout. Une
+violation est comptée chaque fois que la latence p95, calculée sur une fenêtre glissante de $W = 30$\,s,
+dépasse le seuil $L^\star$. On rapporte la durée cumulée en violation et le nombre d'épisodes.
+
+\paragraph{Objectif.} Sur un profil de charge donné, minimiser conjointement (i) la durée de violation du
+SLO et les latences p95/p99, (ii) le coût en réplicas-heures $\sum_s \sum_t r^{\mathrm{prêts}}_s(t)\,\Delta$,
+(iii) le nombre de changements de consigne (stabilité), sous la contrainte qu'un seul mécanisme écrive le
+nombre de réplicas d'un \emph{Deployment}. Ces objectifs sont antagonistes ; nous les présentons séparément
+et sous forme de frontière coût/SLO plutôt que de les agréger arbitrairement.

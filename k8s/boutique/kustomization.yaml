@@ -1,0 +1,45 @@
+# Online Boutique v0.10.7 (manifeste officiel, non modifié) + nos ajustements pour l'expérience.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: boutique
+resources:
+  - namespace.yaml
+  - online-boutique-v0.10.7.yaml
+patches:
+  # 1) On retire le générateur de charge d'origine (remplacé par notre Locust) et le service LoadBalancer.
+  - target: {kind: Deployment, name: loadgenerator}
+    patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: loadgenerator}
+  - target: {kind: Service, name: frontend-external}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata: {name: frontend-external}
+  # 2) Services non pilotés : limites CPU larges pour qu'ils ne soient jamais le goulot.
+  - target: {kind: Deployment, name: "adservice|shippingservice|checkoutservice|emailservice|currencyservice"}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: 1000m
+  - target: {kind: Deployment, name: redis-cart}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: 1000m
+  - path: services-pilotes.yaml
+  # currencyservice (non piloté, ~3 appels par page) : 2 réplicas fixes pour qu'il ne soit jamais le goulot.
+  - target: {kind: Deployment, name: currencyservice}
+    patch: |-
+      - op: add
+        path: /spec/replicas
+        value: 2
+  - target: {kind: ServiceAccount, name: loadgenerator}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata: {name: loadgenerator}

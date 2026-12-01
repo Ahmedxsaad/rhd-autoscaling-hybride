@@ -1,0 +1,56 @@
+{
+  "capacites": {
+    "frontend": {
+      "cout_cpu_par_requete_ms": 2.846,
+      "limite_cpu": 0.15,
+      "mu_cpu": 52.7,
+      "mu_coude_latence": 33.3,
+      "mu": 52.7,
+      "critere": "CPU",
+      "rps_max_observe": 145.9
+    },
+    "productcatalogservice": {
+      "cout_cpu_par_requete_ms": 0.211,
+      "limite_cpu": 0.2,
+      "mu_cpu": 946.8,
+      "mu_coude_latence": 777.9,
+      "mu": 946.8,
+      "critere": "CPU",
+      "rps_max_observe": 777.9
+    },
+    "cartservice": {
+      "cout_cpu_par_requete_ms": 0.958,
+      "limite_cpu": 0.3,
+      "mu_cpu": 313.1,
+      "mu_coude_latence": 82.1,
+      "mu": 82.1,
+      "critere": "coude de latence",
+      "rps_max_observe": 141.2
+    },
+    "recommendationservice": {
+      "cout_cpu_par_requete_ms": 3.201,
+      "limite_cpu": 0.3,
+      "mu_cpu": 93.7,
+      "mu_coude_latence": 9.0,
+      "mu": 93.7,
+      "critere": "CPU",
+      "rps_max_observe": 100.8
+    },
+    "paymentservice": {
+      "cout_cpu_par_requete_ms": 1.256,
+      "limite_cpu": 0.2,
+      "mu_cpu": 159.3,
+      "mu_coude_latence": 6.4,
+      "mu": 159.3,
+      "critere": "CPU",
+      "rps_max_observe": 6.4
+    }
+  },
+  "t_start_s": {
+    "cartservice": 25.95067286491394,
+    "frontend": 14.994447946548462,
+    "paymentservice": 4.076244831085205,
+    "productcatalogservice": 3.0651257038116455,
+    "recommendationservice": 9.916756629943848
+  }
+}

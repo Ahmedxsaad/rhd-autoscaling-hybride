@@ -1,0 +1,16 @@
+service,essai,t_start_s
+frontend,0,14.508790016174316
+frontend,1,15.003189325332642
+frontend,2,14.994447946548462
+productcatalogservice,0,3.0651257038116455
+productcatalogservice,1,3.0762088298797607
+productcatalogservice,2,3.063411235809326
+cartservice,0,25.95067286491394
+cartservice,1,26.23069167137146
+cartservice,2,25.13297390937805
+recommendationservice,0,9.916756629943848
+recommendationservice,1,9.911926031112671
+recommendationservice,2,10.18990159034729
+paymentservice,0,4.076244831085205
+paymentservice,1,13.971881628036499
+paymentservice,2,3.5731327533721924

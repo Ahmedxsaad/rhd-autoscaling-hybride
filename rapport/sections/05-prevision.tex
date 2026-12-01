@@ -1,0 +1,54 @@
+\section{Prévision de la charge avec incertitude}
+\label{sec:prevision}
+
+\subsection{Modèle}
+M2 prévoit directement, pour chaque horizon $k = 1, \dots, H$ ($H = 6$, soit 60\,s, au-delà du plus long
+$\Tstart$ mesuré), la charge $\lambda_{t+k}$ à partir des $L = 12$ dernières mesures (2 minutes). La fenêtre
+est normalisée par sa moyenne $m_t$, ce qui rend le modèle indépendant de l'échelle : un même modèle sert aux
+cinq services, dont les débits vont de quelques requêtes à plusieurs centaines de requêtes par seconde. Les
+variables sont les 12 valeurs normalisées, les 3 dernières différences, la pente sur 4 points, l'écart au
+maximum récent, l'écart-type et l'horizon $k$.
+
+Deux régressions quantiles par \emph{gradient boosting} à histogrammes~\cite{friedman,lightgbm,sklearn}
+(300 itérations, 31 feuilles) estiment la médiane et le quantile $q$ ; la prévision est
+$\lamq_{t+k} = m_t\,(\hat f_q(x_t, k) + \delta_{q,k})$, où $\delta_{q,k}$ est la correction conforme
+unilatérale de la CQR~\cite{cqr} : le quantile empirique d'ordre $\lceil (n+1) q \rceil / n$ des résidus
+$y - \hat f_q(x)$ sur un jeu de calibration séparé, calculé pour chaque horizon. Des modèles sont entraînés pour
+$q \in \{0{,}7 ; 0{,}8 ; 0{,}9 ; 0{,}95 ; 0{,}99\}$.
+
+\subsection{Données et séparation stricte}
+L'entraînement n'utilise aucune donnée des campagnes. Il s'appuie sur 280 séries de 8 minutes : des profils
+synthétiques (charge bruitée, paliers, rafales à instants et amplitudes aléatoires, graines 1000+) à des
+échelles tirées au hasard, et les semaines 0 à 3 d'une trace horaire publique de pages vues de Wikipédia
+anglophone~\cite{wikimedia}, compressée dans le temps (une heure réelle = 4\,s). Les séries imitent la mesure
+de l'agent (moyenne glissante de 20\,s échantillonnée toutes les 10\,s, bruit de 3\,\%). La calibration
+conforme utilise d'autres graines (2000+), et le test des séries jamais vues (graines 3000+ et semaines 4 et
+5 de Wikipédia). Les campagnes sur le cluster utilisent encore d'autres graines (11 à 62).
+
+\subsection{Évaluation hors ligne}
+Le tableau~\ref{tab:prevision} compare le modèle à deux références sur le jeu de test (1905 fenêtres) :
+une régression quantile linéaire~\cite{koenker} avec la même correction conforme, et la méthode naïve
+« dernière valeur + 20\,\% ». Le \emph{gradient boosting} divise la perte pinball par 1,8 par rapport au
+linéaire et par 3,5 par rapport à la méthode naïve, avec un intervalle plus étroit que le linéaire. La CQR
+porte la couverture de 84,5\,\% à 87,2\,\% sans dégrader la perte pinball. La couverture reste un peu
+sous la cible de 90\,\% : le test contient des semaines de Wikipédia absentes de la calibration, et la garantie
+conforme suppose l'échangeabilité, que ce décalage de distribution viole. Pour les autres niveaux, la
+couverture mesurée suit la cible : 66,7\,\%, 75,6\,\%, 93,5\,\% et 98,7\,\% pour $q = 0{,}7 ; 0{,}8 ; 0{,}95 ;
+0{,}99$.
+
+\begin{table}[t]
+\centering
+\caption{Prévision hors ligne sur des séries jamais vues ($q = 0{,}9$, unités normalisées).}
+\label{tab:prevision}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Modèle & Couverture & Pinball & RMSE méd. & Largeur \\
+\midrule
+GBR quantile + CQR (retenu) & \textbf{87,2\,\%} & \textbf{0,037} & \textbf{0,225} & 0,23 \\
+GBR quantile sans CQR       & 84,5\,\% & 0,038 & 0,225 & 0,22 \\
+Quantile linéaire + CQR     & 89,2\,\% & 0,066 & 0,380 & 0,37 \\
+Naïve (dernière + 20\,\%)   & 70,3\,\% & 0,129 & 0,470 & 0,22 \\
+\bottomrule
+\end{tabular}
+\end{table}

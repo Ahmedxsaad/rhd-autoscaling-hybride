@@ -1,0 +1,208 @@
+Script started on 2026-12-01 05:56:12+01:00 [COMMAND="bash video/scenes/06_repli.sh" <not executed on terminal>]
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ ./demo.sh arreter
+Charge et agent arrêtés, 1 réplica par service piloté.
+
+[1;33m# Test du garde-fou : panne de prévision injectée entre t = 60 s et t = 180 s[0m
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ ./demo.sh repli
+Agent démarré (stratégie hybride). Traces : resultats/brut/demo/055616_hybride/agent.csv
+Suivre les décisions : ./demo.sh suivre
+La prévision sera volontairement en panne entre t=60 s et t=180 s : l'agent doit passer en mode « repli ».
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ ./demo.sh rafale-fond
+Charge lancée : 90 s de préchauffage puis trois rafales (≈8 min au total).
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ ./demo.sh suivre 240
+
+[1mcycle 0  t=0.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend           0.84    9.305     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog      0.6     1.55     1         -      -     1.0    1.0   [33mrepli[0m
+  cart              0.778    1.417     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation      0.8      1.7     1         -      -     1.0    1.0   [33mrepli[0m
+  payment             0.6     1.55     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 1  t=10.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend          5.667   88.194     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog     23.4     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart              4.067    0.982     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation      3.4   17.167     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           0.667      1.5     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 2  t=20.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         10.867   62.955     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog     52.6    0.951     1         -      -     1.0    1.0   [33mrepli[0m
+  cart             10.667    0.956     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation    7.867   17.966     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           0.933     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 3  t=30.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend           11.4   61.136     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog   54.933     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart               10.8     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation      8.0     18.0     1         -      -     1.0    1.0   [33mrepli[0m
+  payment             1.2     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 4  t=40.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend           10.8   49.184     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog   51.867     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart               10.4    0.956     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation      7.8   17.833     1         -      -     1.0    1.0   [33mrepli[0m
+  payment             1.0     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 5  t=50.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         10.667   73.333     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog   53.733    0.951     1         -      -     1.0    1.0   [33mrepli[0m
+  cart                9.8    1.413     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation    7.733   17.583     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           0.867     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 6  t=60.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         11.067   65.417     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog     54.6     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart             10.133     1.35     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation      7.8   17.341     1         -      -     1.0    1.0   [33mrepli[0m
+  payment             1.0     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 7  t=70.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         10.933   70.714     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog   53.267     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart             10.933     0.98     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation      7.6   16.438     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           1.067     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 8  t=80.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         11.067     83.4     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog   54.067     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart               10.2    1.372     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation    7.467   16.889     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           0.867     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 9  t=90.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         11.667   60.227     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog   59.067     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart             11.267    0.997     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation    8.267   15.231     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           1.267     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 10  t=100.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         10.933    310.0     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog   54.267     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart               11.0    1.958     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation      8.0   16.842     1         -      -     1.0    1.0   [33mrepli[0m
+  payment             1.2     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 11  t=110.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         10.933    280.0     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog     54.6     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart             10.667      2.0     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation      8.0   14.545     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           1.067      1.2     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 12  t=120.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         10.867   46.237     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog   52.067     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart               10.4    220.0     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation    7.867   10.167     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           0.933     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 13  t=130.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         10.533  316.429     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog   49.133     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart             10.133    320.0     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation    7.733   15.167     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           0.867     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 14  t=140.0 s  stratégie=hybride[0m  [31mSLO violé[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend           15.8  657.353     1         -      -     1.0    1.0   [33mrepli[0m
+  productcatalog     78.2     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+  cart             13.133  394.286     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation   10.333   13.542     1         -      -     1.0    1.0   [33mrepli[0m
+  payment             1.0     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 15  t=150.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         31.067    240.0     1         -      -     2.0    2.0▲  [33mrepli[0m
+  productcatalog  145.933    0.953     1         -      -     1.0    1.0   [33mrepli[0m
+  cart             26.733    1.907     1         -      -     1.0    1.0   [33mrepli[0m
+  recommendation   19.333   40.333     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           1.867     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 16  t=160.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         44.348  276.066     1         -      -     2.0    2.0   [33mrepli[0m
+  productcatalog  220.067    0.961     1         -      -     1.0    1.0   [33mrepli[0m
+  cart             42.067    1.327     1         -      -     2.0    2.0▲  [33mrepli[0m
+  recommendation     29.8   82.208     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           3.067    0.971     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 17  t=170.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         45.467  284.001     2         -      -     2.0    2.0   [33mrepli[0m
+  productcatalog  238.867    0.958     1         -      -     1.0    1.0   [33mrepli[0m
+  cart               44.8    1.702     1         -      -     2.0    2.0   [33mrepli[0m
+  recommendation   31.867    87.56     1         -      -     1.0    1.0   [33mrepli[0m
+  payment           2.333     0.95     1         -      -     1.0    1.0   [33mrepli[0m
+
+[1mcycle 18  t=180.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         44.333  281.136     2    42.779    2.0     2.0    2.0   [32mnominal[0m
+  productcatalog  239.267    0.957     1   260.134    1.0     1.0    1.0   [32mnominal[0m
+  cart             42.491    1.884     1    35.288    1.0     2.0    2.0   [32mnominal[0m
+  recommendation   32.467   88.277     1     35.24    1.0     1.0    1.0   [32mnominal[0m
+  payment             2.0     0.95     1      2.08    1.0     1.0    1.0   [32mnominal[0m
+
+[1mcycle 19  t=190.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         44.014  280.535     2    33.845    2.0     2.0    2.0   [32mnominal[0m
+  productcatalog    228.4    0.954     1   234.447    1.0     1.0    1.0   [32mnominal[0m
+  cart             42.091    1.861     2    27.027    1.0     2.0    2.0   [32mnominal[0m
+  recommendation   30.733   87.083     1    31.183    1.0     1.0    1.0   [32mnominal[0m
+  payment             2.0     0.95     1     1.843    1.0     1.0    1.0   [32mnominal[0m
+
+[1mcycle 20  t=200.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend           45.4  281.275     2    32.112    2.0     2.0    2.0   [32mnominal[0m
+  productcatalog  239.133    0.959     1   219.506    1.0     1.0    1.0   [32mnominal[0m
+  cart             43.867    1.688     2    26.763    1.0     2.0    2.0   [32mnominal[0m
+  recommendation   30.867   84.618     1    29.729    1.0     1.0    1.0   [32mnominal[0m
+  payment             2.4     0.95     1     2.337    1.0     1.0    1.0   [32mnominal[0m
+
+[1mcycle 21  t=210.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         42.733  276.729     2     32.46    2.0     2.0    2.0   [32mnominal[0m
+  productcatalog  218.533    0.958     1   192.377    1.0     1.0    1.0   [32mnominal[0m
+  cart             42.533    1.515     2     31.76    1.0     2.0    2.0   [32mnominal[0m
+  recommendation     29.4   87.931     1    23.936    1.0     1.0    1.0   [32mnominal[0m
+  payment           2.267     0.95     1     2.313    1.0     1.0    1.0   [32mnominal[0m
+
+[1mcycle 22  t=220.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         27.267  200.952     2    20.628    2.0     2.0    2.0   [32mnominal[0m
+  productcatalog  137.933    0.953     1    81.136    1.0     1.0    1.0   [32mnominal[0m
+  cart             30.333    1.449     2    23.389    1.0     1.0    1.0▼  [32mnominal[0m
+  recommendation   19.467   80.074     1     11.27    1.0     1.0    1.0   [32mnominal[0m
+  payment             1.8     0.95     1     1.978    1.0     1.0    1.0   [32mnominal[0m
+
+[1mcycle 23  t=230.0 s  stratégie=hybride[0m  [32mSLO respecté[0m
+  service         λ req/s   p95 ms prêts  λ̂q(k_s) r_pred r_react r_cible  mode
+  frontend         13.133  154.231     2    20.891    2.0     1.0    2.0   [32mnominal[0m
+  productcatalog   69.533    0.954     1    74.654    1.0     1.0    1.0   [32mnominal[0m
+  cart             14.618    0.981     1    24.062    2.0     1.0    2.0▲  [32mnominal[0m
+  recommendation   10.267     9.66     1     9.933    1.0     1.0    1.0   [32mnominal[0m
+  payment             1.2     0.95     1     1.487    1.0     1.0    1.0   [32mnominal[0m
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ ./demo.sh arreter
+Charge et agent arrêtés, 1 réplica par service piloté.
+
+Script done on 2026-12-01 06:00:35+01:00 [COMMAND_EXIT_CODE="0"]

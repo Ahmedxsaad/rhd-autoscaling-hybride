@@ -1,0 +1,102 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+% ===========================================================
+% Paquets
+% ===========================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french,provide=*]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2cm,bottom=2.2cm,left=1.7cm,right=1.7cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,backgrounds,fit,calc}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{abstract}
+
+\emergencystretch=2em
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.2em}
+\setlength{\bibsep}{2pt}
+
+% ===========================================================
+% Style « article »
+% ===========================================================
+\definecolor{bleu}{RGB}{0,72,132}
+\definecolor{gris}{RGB}{110,110,110}
+\titleformat{\section}{\normalfont\large\bfseries\color{bleu}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}[runin]{\normalfont\normalsize\itshape}{}{0em}{}[.]
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris} Agent hybride d'autoscaling de microservices}
+\fancyhead[R]{\small\color{gris} INSAT -- Réseaux Haut Débit et Applications, 2026--2027}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newcommand{\lamq}{\hat{\lambda}^{q}}
+\newcommand{\rpred}{r_{\mathrm{pred}}}
+\newcommand{\rreact}{r_{\mathrm{react}}}
+\newcommand{\rcible}{r_{\mathrm{cible}}}
+\newcommand{\kstart}{k_{\mathrm{start}}}
+\newcommand{\Tstart}{T_{\mathrm{start}}}
+
+% Valeurs numériques produites par l'analyse (fichier généré par experiences/chiffres_rapport.py)
+\InputIfFileExists{chiffres.tex}{}{}
+
+% ===========================================================
+% En-tête de l'article (pleine largeur)
+% ===========================================================
+\newcommand{\entete}{%
+\begin{center}
+  \includegraphics[height=1.3cm]{figures/insat.png}\hfill
+  {\small\color{gris} Projet d'étude -- cycle ingénieur, 4\textsuperscript{e} année Réseaux et Télécommunications}\hfill
+  \includegraphics[height=1.3cm]{figures/univcarthage.png}\par\vspace{0.6cm}
+  {\LARGE\bfseries\color{bleu} Agent hybride d'autoscaling de microservices :\par\vspace{2pt}
+   prévision quantile conformalisée, contrôle prédictif et plancher réactif\par}
+  \vspace{0.45cm}
+  {\normalsize Mohamed Amine Jebari, Seif Koubaa, Adem Yengui, Ahmed Ben Rejeb,\par
+   Soufien Hmaidi, Ahmed Saad, Slim Maddeh, Yassine Rejeb\par}
+  \vspace{0.15cm}
+  {\small\itshape Institut National des Sciences Appliquées et de Technologie (INSAT), Université de Carthage, Tunis\par
+   Encadrant : Kamel Karoui\par}
+  \vspace{0.4cm}
+\end{center}
+\noindent\colorbox{gray!10}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{\small
+  \vspace{4pt}\input{sections/00-resume}\vspace{4pt}}}
+\vspace{0.5cm}}
+
+\begin{document}
+
+\twocolumn[{\entete}]
+
+\input{sections/01-introduction}
+\input{sections/02-etat-de-l-art}
+\input{sections/03-probleme}
+\input{sections/04-architecture}
+\input{sections/05-prevision}
+\input{sections/06-decision}
+\input{sections/07-protocole}
+\input{sections/08-resultats}
+\input{sections/09-discussion}
+\input{sections/10-conclusion}
+\input{sections/11-contributions}
+
+\small
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

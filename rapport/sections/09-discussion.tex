@@ -1,0 +1,93 @@
+\section{Discussion et limites}
+\label{sec:discussion}
+
+\subsection{Ce que montrent les résultats}
+\paragraph{Ce que chaque paradigme apporte.} L'ablation sépare clairement les rôles. La prévision apporte la
+latence : l'IA seule réduit la p95 de façon significative, parce qu'elle extrapole une montée dès ses premiers
+cycles au lieu d'attendre qu'elle soit mesurée en entier. Le plancher et la stabilisation apportent la
+fiabilité : avec eux, les violations baissent de façon significative par rapport au HPA, le nombre de
+changements de consigne baisse de 41\,\% par rapport à l'IA seule, et une panne de la prévision devient une
+dégradation gracieuse au lieu d'un gel des réplicas. Aucun des deux ne suffit seul : c'est l'argument central
+d'une architecture hybride, et nos mesures le confirment.
+
+\paragraph{Quand l'agent est-il préférable ?} Le gain est le plus net sur les charges progressives ou
+saisonnières (rampes, trace Wikipédia), où la tendance précède le besoin : zéro violation dans toutes les
+graines, contre des violations pour le HPA et pour l'IA seule. Sur des rafales aux instants aléatoires, le début
+d'une rafale est imprévisible : l'agent ne gagne qu'un à deux cycles, et l'avantage, réel en apparié, est plus
+modeste. Sur une rafale plus rapide que le délai de démarrage (le panier), aucune méthode à réplicas ne suffit :
+il faudrait de la marge permanente ou des réplicas plus rapides à démarrer.
+
+\paragraph{Le coût.} L'agent coûte 40\,\% de réplicas-heures de plus que le HPA. Une partie de cet écart est
+voulue : la cible $\rho^\star = 0{,}5$ et la borne $q = 0{,}9$ protègent la queue de latence. Une autre partie
+vient de la prudence de la borne, qui retombe en retard après un pic. Le balayage de $q$ montre que ce coût
+se règle : $q = 0{,}8$ supprimait déjà les violations sur les graines testées, pour un coût plus faible. À
+l'inverse, nous n'avons pas mesuré un HPA rendu plus prudent (cible plus basse) : il pourrait réduire ses
+violations pour un coût comparable, mais il resterait aveugle au panier et sans anticipation.
+
+\paragraph{Comparaison avec les systèmes existants.} Nous n'avons comparé expérimentalement que le HPA natif,
+la référence que tout cluster Kubernetes possède. KEDA déclenche sur des métriques externes, mais reste
+réactif ; il pourrait utiliser le débit et corriger l'aveuglement au panier, sans anticiper. L'autoscaling
+prédictif d'AWS suppose des motifs journaliers sur plusieurs jours d'historique, absents d'une rafale de
+quelques minutes. Les approches académiques comme FIRM ou Sinan apprennent des politiques plus riches, mais
+demandent des traces et un entraînement lourds, et ne sont pas livrées sous une forme directement
+déployable sur un cluster local. Notre agent occupe une place intermédiaire : il est léger (85\,ms par cycle,
+un seul pod), explicable (chaque décision est tracée avec ses composantes), et sûr par construction.
+
+\subsection{Limites de validité}
+
+\paragraph{Un seul poste, partagé.} Le banc tourne sur un ordinateur portable qui reste utilisé normalement,
+comme l'impose l'énoncé. Le cluster dispose d'environ quatre cœurs effectifs, dont une part importante est
+consommée par les proxys Linkerd, et toute activité de l'hôte se répercute sur la latence de queue. Nous ne
+fermons aucune application : nous traitons ce bruit statistiquement. L'ordre des configurations est tiré au
+hasard à chaque graine, la pression CPU de l'hôte (\texttt{/proc/pressure/cpu}) est mesurée pendant chaque
+exécution, chaque exécution attend que cette pression retombe avant de démarrer, et le p95 du préchauffage,
+identique pour toutes les configurations, sert d'indicateur de bruit. La première graine de la campagne
+principale, perturbée par notre propre activité sur la machine (p95 de préchauffage de 700\,ms contre 110\,ms
+habituellement), est exclue des agrégats et conservée comme exécution de rodage.
+
+\paragraph{Échelle réduite.} Le pic est de 60 utilisateurs, cinq services sont pilotés et $r_{\max} = 8$.
+À cette échelle, passer de 1 à 2 réplicas double la capacité, et de 2 à 3 l'augmente de moitié : la
+granularité des décisions est grossière, et un écart d'un réplica pèse lourd dans les réplicas-heures. Un cluster réel, avec plus de réplicas
+par service, lisserait ces effets, mais allongerait aussi $\Tstart$ (téléchargement d'images, ordonnancement
+sur des nœuds chargés), ce qui renforcerait l'intérêt de l'anticipation.
+
+\paragraph{Charge en boucle fermée.} Chaque utilisateur Locust attend la réponse avant sa tâche suivante.
+Quand la latence monte, la charge offerte baisse : le générateur sous-estime la gravité des violations, pour
+toutes les configurations de la même façon. Un générateur en boucle ouverte (arrivées de Poisson) mesurerait
+des queues plus longues, en particulier pour les configurations les plus lentes à réagir.
+
+\paragraph{Exécutions courtes.} Chaque profil dure 390\,s après le préchauffage. La fenêtre de stabilisation
+de 300\,s du HPA conserve des réplicas après une rafale, ce qui se voit pleinement dans les réplicas-heures
+mesurés sur cette fenêtre. Des exécutions plus longues, ou des journées entières de trace, donneraient un
+coût moyen plus représentatif d'une exploitation réelle.
+
+\paragraph{Prévision et données.} Le prévisionniste est entraîné sur les mêmes familles de profils que celles
+de la campagne principale, avec d'autres graines : celle-ci évalue l'agent dans son domaine. La campagne
+\emph{wikimedia}, sur une semaine jamais vue, mesure la généralisation, mais une seule source de trace réelle
+reste une base étroite. La correction conforme garantit la couverture sous l'hypothèse d'échangeabilité entre
+calibration et test~\cite{cqr}, que la boucle fermée ne respecte pas exactement : les décisions de l'agent
+modifient la latence, et donc le comportement des utilisateurs.
+
+\paragraph{Calibration statique.} La capacité $\mu_s$ et le délai $\Tstart$ sont mesurés une fois, pour un
+mélange de requêtes donné. Un changement de version, de mélange ou de matériel les rend faux. Une estimation
+en ligne (par exemple à partir du rapport débit/CPU observé ou du coude de latence) rendrait l'agent
+autonome sur ce point.
+
+\paragraph{Mesure CPU de l'agent.} La requête cAdvisor de l'agent, qui passe par le proxy de l'API
+Kubernetes, n'a renvoyé de valeur que pour 10 à 40\,\% des cycles. Cette mesure ne sert qu'au diagnostic
+(service saturé suspecté) : les décisions reposent sur le débit et la latence fournis par Linkerd, toujours
+disponibles. Le HPA, lui, lit le CPU par metrics-server, dont nous avons vérifié la disponibilité.
+
+\paragraph{HPA non réglé.} Le HPA garde ses paramètres par défaut (période de 15\,s, tolérance de 10\,\%,
+stabilisation de 300\,s à la descente), avec la même cible que l'agent ($\rho^\star = 0{,}5$). Un HPA réglé
+plus agressivement réduirait une partie de l'écart sur les rafales, au prix d'oscillations ; nous comparons
+à la pratique courante, pas au meilleur HPA possible.
+
+\paragraph{Puissance statistique.} Quatre graines par configuration pour la campagne principale, et trois ou
+deux pour les autres, donnent des intervalles de confiance larges. Les écarts que nous déclarons significatifs
+sont ceux dont les intervalles ne se recouvrent pas ; les autres sont des tendances.
+
+\paragraph{Sûreté de l'agent.} L'agent est une instance unique, sans haute disponibilité. S'il s'arrête, les
+réplicas restent figés à leur dernière valeur, ce qui est sûr à la montée mais pas à la descente. Son compte
+de service ne peut modifier que la sous-ressource \texttt{scale} des \emph{Deployments} du namespace
+\texttt{boutique}, et une sonde de vivacité le redémarre s'il cesse de boucler.

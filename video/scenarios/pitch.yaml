@@ -1,0 +1,47 @@
+# Vidéo 2 — pitch (≤ 3 min). Visuels : video/diapos/png/pitch-N.png (video/diapos/pitch.tex).
+# Les mots techniques sont écrits pour être bien prononcés par la voix de synthèse.
+- image: video/diapos/png/pitch-1.png
+  texte: >
+    Un soir de promotion, le trafic de votre boutique en ligne explose. Kubernetes réagit, mais trop tard : le
+    temps de constater la surcharge et de démarrer de nouveaux serveurs, vos clients ont déjà attendu, et
+    certains sont partis.
+
+- image: video/diapos/png/pitch-2.png
+  texte: >
+    L'autoscaler natif de Kubernetes, le H P A, a deux angles morts. Il est réactif : il attend de mesurer la
+    surcharge, puis un nouveau réplica met jusqu'à vingt-six secondes à démarrer. Et il ne regarde que le
+    processeur : notre service panier sature avec un processeur presque inactif, et le H P A ne le voit jamais.
+
+- image: video/diapos/png/pitch-3.png
+  texte: >
+    Notre agent hybride réunit trois approches. Il prévoit la charge de chaque microservice, avec une borne
+    d'incertitude calibrée. Il décide du nombre de réplicas par contrôle prédictif, en arbitrant le coût, le
+    risque et la stabilité. Et il protège : un plancher réactif, toujours actif, empêche toute décision de
+    descendre sous le besoin mesuré, même si la prévision tombe en panne.
+
+- image: video/diapos/png/pitch-4.png
+  texte: >
+    Voici une vraie trace de trafic Wikipédia, que notre modèle n'a jamais vue. En gris, le H P A reste à un
+    seul réplica, et la latence dépasse l'objectif pendant quarante-cinq secondes. En vert, notre agent a déjà
+    ajouté des réplicas : aucune violation.
+
+- image: video/diapos/png/pitch-5.png
+  texte: >
+    Sur cinquante-sept exécutions, comparées deux à deux sur exactement la même charge, notre agent réduit de
+    trente-neuf pour cent le temps de violation de l'objectif de service, et de dix-huit pour cent la latence,
+    avec des écarts statistiquement significatifs. Sur les rampes et sur la trace inédite : zéro violation. Et
+    quand nous avons coupé la prévision, le plancher a pris le relais, avec trois fois moins de violations que
+    l'intelligence artificielle seule. Le prix : quarante pour cent de réplicas en plus, réglable par un seul
+    paramètre.
+
+- image: video/diapos/png/pitch-6.png
+  texte: >
+    Face à l'existant : le H P A et KEDA ne font que réagir. L'autoscaling prédictif d'Amazon exige des jours
+    d'historique et reste lié à son cloud. Les prototypes de recherche demandent de lourds entraînements. Notre
+    agent est le seul à réunir anticipation, incertitude calibrée, garde-fou et pilotage par microservice,
+    reproductible en une commande sur un simple poste de travail.
+
+- image: video/diapos/png/pitch-7.png
+  texte: >
+    Une commande pour l'installer, quatre-vingt-cinq millisecondes par décision, et chaque décision tracée et
+    expliquée. Anticiper quand c'est possible, réagir quand il le faut : c'est l'autoscaling hybride.

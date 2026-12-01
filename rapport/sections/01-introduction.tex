@@ -1,0 +1,56 @@
+\section{Introduction}
+\label{sec:intro}
+
+Les architectures en microservices décomposent une application en services déployés et mis à l'échelle
+séparément. Sur Kubernetes, cette élasticité est confiée par défaut au \emph{Horizontal Pod Autoscaler}
+(HPA), qui ajuste le nombre de réplicas d'un \emph{Deployment} pour ramener une métrique observée --- le plus
+souvent l'utilisation CPU --- vers une cible~\cite{k8shpa,borg}. Ce mécanisme est réactif par construction : il
+ne corrige l'écart qu'après l'avoir constaté, alors qu'un nouveau réplica n'est utile qu'après un délai de
+démarrage $\Tstart$ (ordonnancement, démarrage du conteneur, initialisation, test de disponibilité). Lors d'une
+montée rapide de la charge, la capacité reste insuffisante pendant au moins $\Tstart$ : les files d'attente se
+remplissent, la latence de queue (p95, p99) explose et les objectifs de niveau de service (SLO) sont violés.
+À l'inverse, surdimensionner en permanence protège la latence au prix d'un coût élevé~\cite{lorido,straesser}.
+
+Deux difficultés propres aux microservices aggravent ce compromis. D'une part, la saturation d'un service
+dégrade la latence de tous ceux qui l'appellent : la latence de bout en bout est un signal partagé, qui
+ne désigne pas le service à mettre à l'échelle~\cite{firm,alibaba}. D'autre part, la métrique CPU ne révèle
+pas toutes les saturations : un service limité par sa concurrence (pool de threads, connexions) peut être
+saturé avec un CPU presque inactif. Nous l'observons sur notre banc (section~\ref{sec:protocole}).
+
+\paragraph{Problématique.} Comment décider du nombre de réplicas de chaque microservice de façon assez
+anticipative pour absorber les rafales, tout en restant sûr lorsque la prévision se trompe et stable pour
+éviter les oscillations ?
+
+\paragraph{Approche.} Nous proposons un \emph{agent hybride} organisé comme une boucle autonomique
+MAPE-K~\cite{kephart}, qui combine trois paradigmes complémentaires :
+\begin{enumerate}
+  \item \textbf{l'apprentissage} : un prévisionniste par \emph{gradient boosting} quantile, rendu fiable par
+        une correction conforme (CQR~\cite{cqr}), fournit la charge attendue et une borne haute
+        d'incertitude au-delà de $\Tstart$ ;
+  \item \textbf{l'optimisation et le contrôle} : un contrôle prédictif simplifié (MPC) arbitre entre coût,
+        risque de déficit et stabilité~\cite{camacho} ;
+  \item \textbf{les règles de sûreté} : un plancher réactif, toujours actif, empêche toute décision de
+        descendre sous le besoin mesuré, et une stabilisation ne temporise que les descentes. Un repli
+        automatique sur le plancher couvre les pannes de la prévision.
+\end{enumerate}
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item Une implémentation complète et reproductible en une commande, sur un poste de travail : cluster
+        \emph{kind}, application Online Boutique~\cite{onlineboutique} instrumentée sans modification grâce au
+        service mesh Linkerd~\cite{linkerd}, Prometheus, Locust et l'agent en sept modules à interfaces
+        explicites.
+  \item Un prévisionniste multi-horizon dont la couverture est mesurée hors ligne et en ligne, et comparé à
+        une régression quantile linéaire et à une méthode naïve.
+  \item Une campagne expérimentale conforme à l'énoncé : cinq configurations dont l'ablation à trois bras
+        (méthode classique seule, IA seule, hybride), plusieurs graines, intervalles de confiance, test de
+        généralisation sur une trace publique jamais vue (Wikipédia~\cite{wikimedia}), étude de la propagation
+        d'un goulot, test du repli et balayage du quantile $q$.
+  \item Un constat expérimental : le HPA natif, fondé sur le CPU, ne voit pas la saturation du service
+        panier, limitée par la concurrence ; une capacité par réplica calibrée en débit la corrige.
+\end{itemize}
+
+La suite est organisée ainsi : la section~\ref{sec:etat} situe nos travaux, la section~\ref{sec:probleme}
+formalise le problème, les sections~\ref{sec:architecture} à~\ref{sec:decision} décrivent l'agent, la
+section~\ref{sec:protocole} le banc d'essai et le protocole, la section~\ref{sec:resultats} les résultats,
+discutés avec leurs limites en section~\ref{sec:discussion}.

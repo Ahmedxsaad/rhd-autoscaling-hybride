@@ -1,0 +1,11 @@
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Configuration & $n$ & p95 (ms) & p99 (ms) & Violation (s) & Épisodes & Coût (r$\cdot$h) & Chang./h & Erreurs (\%) \\
+\midrule
+C1 HPA natif & 4 & 550\,{\scriptsize$\pm$192} & 740\,{\scriptsize$\pm$362} & 72\,{\scriptsize$\pm$76} & 1{,}8\,{\scriptsize$\pm$1{,}5} & \textbf{0{,}65}\,{\scriptsize$\pm$0{,}07} & \textbf{14}\,{\scriptsize$\pm$8} & \textbf{0{,}00}\,{\scriptsize$\pm$0{,}00} \\
+C1b Plancher seul & 4 & 521\,{\scriptsize$\pm$246} & 843\,{\scriptsize$\pm$453} & 66\,{\scriptsize$\pm$53} & 2{,}5\,{\scriptsize$\pm$3{,}0} & 0{,}72\,{\scriptsize$\pm$0{,}02} & 165\,{\scriptsize$\pm$18} & 0{,}00\,{\scriptsize$\pm$0{,}01} \\
+C2 Prédictif (règle) & 4 & 415\,{\scriptsize$\pm$187} & 796\,{\scriptsize$\pm$340} & \textbf{50}\,{\scriptsize$\pm$66} & 2{,}5\,{\scriptsize$\pm$2{,}8} & 0{,}76\,{\scriptsize$\pm$0{,}05} & 208\,{\scriptsize$\pm$65} & 0{,}03\,{\scriptsize$\pm$0{,}07} \\
+C3 Prédictif (MPC) & 4 & \textbf{376}\,{\scriptsize$\pm$147} & \textbf{681}\,{\scriptsize$\pm$368} & 59\,{\scriptsize$\pm$77} & 2{,}5\,{\scriptsize$\pm$2{,}1} & 0{,}76\,{\scriptsize$\pm$0{,}04} & 195\,{\scriptsize$\pm$34} & 0{,}00\,{\scriptsize$\pm$0{,}01} \\
+C4 Hybride & 4 & 470\,{\scriptsize$\pm$268} & 824\,{\scriptsize$\pm$458} & 56\,{\scriptsize$\pm$64} & \textbf{1{,}2}\,{\scriptsize$\pm$1{,}5} & 0{,}84\,{\scriptsize$\pm$0{,}04} & 143\,{\scriptsize$\pm$30} & \textbf{0{,}00}\,{\scriptsize$\pm$0{,}00} \\
+\bottomrule
+\end{tabular}

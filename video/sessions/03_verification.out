@@ -1,0 +1,37 @@
+Script started on 2026-12-01 06:02:31+01:00 [COMMAND="bash video/scenes/03_verification.sh" <not executed on terminal>]
+
+[1;33m# Vérification point par point du déploiement[0m
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ ./verifier.sh
+
+[1mOutils et environnement[0m
+  [32m✓[0m kind, kubectl et linkerd présents dans ./outils
+  [32m✓[0m environnement Python local (.venv)
+  [32m✓[0m kubeconfig local au projet (~/.kube non utilisé)
+
+[1mPlate-forme (cluster kind)[0m
+  [32m✓[0m 2 nœuds Ready (control-plane + worker)
+  [32m✓[0m Linkerd opérationnel (linkerd check)
+  [32m✓[0m 11 Deployments Online Boutique disponibles
+  [32m✓[0m proxy Linkerd injecté dans le frontend
+  [32m✓[0m Prometheus prêt
+  [32m✓[0m metrics-server prêt (requis par le HPA natif)
+  [32m✓[0m la boutique répond (HTTP 200 sur /)
+
+[1mMesures (M1 Perception)[0m
+  [32m✓[0m Prometheus voit les métriques Linkerd et cAdvisor des services pilotés
+
+[1mAgent hybride[0m
+  [32m✓[0m image agent-hybride:1.0 chargée dans le worker
+  [32m✓[0m modèle de prévision entraîné (agent/modele/prevision.pkl)
+  [32m✓[0m tests de contrat des modules M2–M6
+  [32m✓[0m RBAC : l'agent peut modifier deployments/scale dans boutique
+  [32m✓[0m RBAC : l'agent ne peut pas supprimer un Deployment
+  [32m✓[0m RBAC : l'agent n'a aucun droit hors du namespace boutique
+
+[1mRésultats[0m
+  [32m✓[0m campagne principale présente et analysable
+  [32m✓[0m figures générées
+
+[1;32mTout est OK.[0m
+
+Script done on 2026-12-01 06:02:54+01:00 [COMMAND_EXIT_CODE="0"]

@@ -1,0 +1,45 @@
+Script started on 2026-12-01 05:47:16+01:00 [COMMAND="bash video/scenes/04_etat.sh" <not executed on terminal>]
+
+[1;33m# État du cluster : nœuds, Linkerd, boutique, observabilité, agent[0m
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ ./demo.sh etat
+
+[1;34mNœuds du cluster kind[0m
+NAME                        STATUS   ROLES           AGE     VERSION
+autoscaling-control-plane   Ready    control-plane   6m29s   v1.37.0
+autoscaling-worker          Ready    <none>          6m14s   v1.37.0
+
+[1;34mPlan de contrôle Linkerd[0m
+√ opaque ports are properly annotated
+
+Status check results are √
+
+[1;34mOnline Boutique (ns boutique)[0m
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+adservice               1/1     1            1           4m41s
+cartservice             1/1     1            1           4m41s
+checkoutservice         1/1     1            1           4m41s
+currencyservice         2/2     2            2           4m41s
+emailservice            1/1     1            1           4m41s
+frontend                1/1     1            1           4m41s
+paymentservice          1/1     1            1           4m41s
+productcatalogservice   1/1     1            1           4m41s
+recommendationservice   1/1     1            1           4m41s
+redis-cart              1/1     1            1           4m41s
+shippingservice         1/1     1            1           4m41s
+
+[1;34mObservabilité (ns monitoring)[0m
+NAME                         READY   STATUS    RESTARTS   AGE
+grafana-86d8578c7f-c4j4v     1/1     Running   0          5m6s
+prometheus-9997d5664-w9mgt   1/1     Running   0          5m7s
+
+[1;34mAgent (ns autoscaling)[0m
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/agent-hybride   0/0     0            0           39s
+
+[1;34mHPA actifs[0m
+
+[1;33m# La boutique répond à travers le service mesh[0m
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ kubectl -n monitoring exec deploy/prometheus -- wget -qO- http://frontend.boutique.svc.cluster.local/ | grep -o '<title>[^<]*' | head -1
+video/scenario.sh: line 12: kubectl: command not found
+
+Script done on 2026-12-01 05:47:34+01:00 [COMMAND_EXIT_CODE="0"]

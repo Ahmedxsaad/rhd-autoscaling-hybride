@@ -1,0 +1,5 @@
+- image: resultats/figures/profils.png
+  texte: "Voici les profils de charge utilisés dans nos campagnes : des rafales, des rampes, et une trace publique de Wikipédia."
+- terminal: essai
+  titre: "État du cluster"
+  texte: "La commande demo point sh état affiche les deux nœuds du cluster, Linkerd, la boutique et l'agent."

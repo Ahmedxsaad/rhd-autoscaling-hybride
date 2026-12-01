@@ -1,0 +1,44 @@
+# Configuration de l'agent hybride (lue au démarrage ; la campagne en écrit une copie par exécution).
+# Notations du livrable de conception : Δ, H, q, ρ*, µ_s, T_start, [r_min, r_max].
+
+strategie: hybride          # observateur (C1, HPA natif) | reactif (C1b) | regle (C2) | mpc (C3) | hybride (C4)
+periode_s: 10               # Δ : période de la boucle
+horizon: 6                  # H : nombre de pas prévus (H·Δ > T_start)
+quantile: 0.9               # q : borne haute de la prévision
+rho_cible: 0.5              # ρ* : taux d'utilisation visé par réplica (= cible du HPA natif, 50 %)
+r_min: 1
+r_max: 8
+
+# Services pilotés (les autres gardent un nombre fixe de réplicas, avec des limites CPU larges).
+services: [frontend, productcatalogservice, cartservice, recommendationservice, paymentservice]
+
+# Limites CPU (cœurs) d'un réplica, identiques au manifeste k8s/boutique/services-pilotes.yaml.
+limite_cpu: {frontend: 0.15, productcatalogservice: 0.2, cartservice: 0.3, recommendationservice: 0.3, paymentservice: 0.2}
+
+# µ_s : débit soutenable par réplica (requêtes/s), mesuré par experiences/calibrer.py (resultats/calibration/).
+# CPU pour frontend, catalogue, recommandation, paiement ; coude de latence pour le panier (limité par la concurrence).
+mu: {frontend: 52.7, productcatalogservice: 946.8, cartservice: 82.1, recommendationservice: 93.7, paymentservice: 159.3}
+
+# T_start mesuré (s, médiane de 3 essais) : la décision prédictive regarde au-delà de k_start = ceil(T_start/Δ) pas.
+t_start_s: {frontend: 15.0, productcatalogservice: 3.1, cartservice: 26.0, recommendationservice: 9.9, paymentservice: 4.1}
+
+# SLO : p95 de bout en bout ≤ L* (ms), évaluée sur des fenêtres glissantes de W = 30 s.
+slo_p95_ms: 500
+seuil_saturation: 0.9       # BF02 : un service est suspecté saturé si λ / (prêts · µ) > 0,9
+
+# MPC simplifié (équation 3) : coût d'un réplica, pénalité de déficit, pénalité de changement.
+mpc: {c_r: 1.0, c_v: 8.0, c_delta: 0.5}
+
+# Stabilisation des descentes (M6) : bande morte, temporisation, pas maximal.
+stabilisation: {bande_morte: 1, temporisation_s: 60, pas_max_descente: 1}
+
+# Garde-fous : budget de temps de la prévision et âge maximal d'une mesure.
+budget_prevision_s: 2.0
+age_max_mesure_s: 30
+
+# Test du repli : intervalles [début, fin] (s depuis le lancement) où la prévision est volontairement cassée.
+panne_prevision: []
+
+prometheus: http://prometheus.monitoring.svc.cluster.local:9090
+namespace: boutique
+traces: /traces/brut

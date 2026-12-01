@@ -1,0 +1,60 @@
+\section{Travaux connexes}
+\label{sec:etat}
+
+\subsection{Autoscaling réactif}
+Les autoscalers à seuils restent la pratique dominante. Le HPA de Kubernetes calcule
+$r' = \lceil r \cdot u / u^\star \rceil$, où $u$ est l'utilisation moyenne observée et $u^\star$ la cible, avec une
+tolérance de 10\,\% et une fenêtre de stabilisation de 300\,s pour les descentes~\cite{k8shpa}. KEDA étend ce
+principe à des métriques événementielles (longueur de file, débit)~\cite{keda}. Ces méthodes sont simples,
+robustes et explicables, mais n'anticipent rien : face à une rafale, elles subissent tout le délai de
+démarrage~\cite{lorido,straesser}.
+
+\subsection{Autoscaling prédictif}
+PRESS~\cite{press} et AGILE~\cite{agile} prévoient la demande (signatures périodiques, ondelettes) pour
+provisionner à l'avance ; Roy et al.~\cite{roy} associent une prévision ARMA à un contrôle à horizon glissant,
+ce qui préfigure notre MPC. En production, Autopilot~\cite{autopilot} (Google) dimensionne à partir
+d'historiques glissants et de quantiles de l'usage, et AWS propose une mise à l'échelle prédictive fondée sur
+des motifs journaliers~\cite{awspredictive}. Ces approches gagnent en anticipation mais dépendent de la
+qualité de la prévision : une erreur de prévision devient directement une erreur de capacité.
+
+\subsection{Approches hybrides et spécifiques aux microservices}
+Chameleon~\cite{chameleon} combine des prévisions et des modèles de performance avec un mécanisme réactif, et
+montre qu'un hybride domine chacune de ses composantes. Pour les microservices, ATOM~\cite{atom} s'appuie
+sur un modèle de files en réseau, FIRM~\cite{firm} localise les services critiques par apprentissage, et
+Sinan~\cite{sinan} apprend l'effet des allocations sur la QoS de bout en bout. L'apprentissage par
+renforcement a aussi été appliqué au dimensionnement de conteneurs~\cite{rossi} ; pour le rendre sûr, le
+\emph{shielding}~\cite{shield} filtre les actions dangereuses par un moniteur formel. Notre plancher réactif
+joue un rôle analogue, mais avec une règle simple et auditable.
+
+\subsection{Incertitude de la prévision}
+La régression quantile~\cite{koenker} estime directement une borne haute de la demande ; le
+\emph{gradient boosting}~\cite{friedman,lightgbm} en fournit une version non linéaire et rapide. Une borne
+quantile apprise n'a cependant aucune garantie de couverture hors de la distribution d'entraînement ; la
+prédiction conforme, et en particulier la régression quantile conformalisée (CQR)~\cite{cqr,angelopoulos},
+corrige la borne sur un jeu de calibration séparé pour atteindre une couverture cible.
+
+\subsection{Positionnement}
+Le tableau~\ref{tab:positionnement} résume les différences. Notre agent combine une prévision dont
+l'incertitude est calibrée, une décision prédictive explicite et un garde-fou réactif prioritaire, le tout
+sur un banc local et ouvert, évalué contre le HPA natif dans des conditions identiques.
+
+\begin{table}[t]
+\centering
+\caption{Positionnement par rapport aux systèmes existants (\checkmark : oui, $\sim$ : partiel).}
+\label{tab:positionnement}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Système & \rotatebox{70}{Anticipe} & \rotatebox{70}{Incertitude} & \rotatebox{70}{Garde-fou} & \rotatebox{70}{Microservices} & \rotatebox{70}{Ouvert, local} \\
+\midrule
+HPA natif~\cite{k8shpa}       &            &            & \checkmark &            & \checkmark \\
+KEDA~\cite{keda}              &            &            & \checkmark &  $\sim$    & \checkmark \\
+AWS prédictif~\cite{awspredictive} & \checkmark &        &  $\sim$    &            &            \\
+Autopilot~\cite{autopilot}    &  $\sim$    & \checkmark & \checkmark &            &            \\
+Chameleon~\cite{chameleon}    & \checkmark &            & \checkmark &            & \checkmark \\
+FIRM~\cite{firm}              &            &            &            & \checkmark & \checkmark \\
+\textbf{Notre agent}          & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}

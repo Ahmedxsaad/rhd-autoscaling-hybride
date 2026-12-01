@@ -1,0 +1,45 @@
+Script started on 2026-12-01 06:01:06+01:00 [COMMAND="bash video/scenes/08_resultats.sh" <not executed on terminal>]
+
+[1;33m# Analyse des 57 exécutions : métriques moyennes par campagne et par configuration[0m
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ .venv/bin/python experiences/analyser.py
+ campagne      config    q  n  p95 ms  p99 ms  viol. s  coût r.h  chang./h  décision ms
+  paliers      C1_hpa 0.90  3     384     716        8      0.62        12           42
+  paliers      C3_mpc 0.90  3     290     691       12      0.88       263           86
+  paliers  C4_hybride 0.90  3     255     350        0      0.98       145           91
+   panier      C1_hpa 0.90  2     453     661       50      0.62        14           40
+   panier  C4_hybride 0.90  2     405     879       38      0.85       158           81
+principal      C1_hpa 0.90  4     550     740       72      0.65        14           46
+principal C1b_reactif 0.90  4     521     843       66      0.72       165           39
+principal    C2_regle 0.90  4     415     796       50      0.76       208           91
+principal      C3_mpc 0.90  4     376     681       59      0.76       195           84
+principal  C4_hybride 0.90  4     470     824       56      0.84       143           85
+ quantile  C4_hybride 0.50  2     295     761       42      0.75       122           74
+ quantile  C4_hybride 0.80  2     247     319        0      0.79       104           75
+ quantile  C4_hybride 0.95  2     261     342        0      0.84       122           77
+ quantile  C4_hybride 0.99  2     219     302        0      0.97       100           79
+    repli      C3_mpc 0.90  1     448     545       45      0.66       109           63
+    repli  C4_hybride 0.90  1     456     565       15      0.81       172           55
+wikimedia      C1_hpa 0.90  3     274     572       27      0.64         6           40
+wikimedia      C3_mpc 0.90  3     236     398       10      0.81       229           80
+wikimedia  C4_hybride 0.90  3     233     340        0      0.90       112           82
+
+figures : resultats/figures/   tableaux : resultats/tableaux/
+
+[1;33m# Comparaisons appariées (même charge, même graine) et chiffres du rapport[0m
+[1;32metudiant@insat[0m:[1;34m~/rhd-autoscaling-hybride[0m$ .venv/bin/python experiences/chiffres_rapport.py
+Comparaisons appariées (même charge, même graine) — écart de la somme, mieux/égal/pire, Wilcoxon :
+  C4_hybride   vs C1_hpa       violation_s         -39 %    9/2/1   p = 0.023   (12 paires)
+  C4_hybride   vs C1_hpa       p95_ms              -18 %   10/0/2   p = 0.021   (12 paires)
+  C4_hybride   vs C1_hpa       replicas_heures     +40 %    0/0/12  p = 0.000   (12 paires)
+  C4_hybride   vs C3_mpc       violation_s         -25 %    4/5/1   p = 0.625   (10 paires)
+  C4_hybride   vs C3_mpc       p95_ms               +8 %    4/0/6   p = 0.846   (10 paires)
+  C4_hybride   vs C3_mpc       replicas_heures     +11 %    0/0/10  p = 0.002   (10 paires)
+  C3_mpc       vs C1_hpa       violation_s         -24 %    5/1/4   p = 0.766   (10 paires)
+  C3_mpc       vs C1_hpa       p95_ms              -26 %    8/0/2   p = 0.010   (10 paires)
+  C3_mpc       vs C1_hpa       replicas_heures     +27 %    0/0/10  p = 0.002   (10 paires)
+  C4_hybride   vs C1b_reactif  violation_s         -15 %    2/0/2   p = 0.750   (4 paires)
+  C4_hybride   vs C1b_reactif  p95_ms              -10 %    4/0/0   p = 0.125   (4 paires)
+  C4_hybride   vs C1b_reactif  replicas_heures     +17 %    0/0/4   p = 0.125   (4 paires)
+écrit : rapport/chiffres.tex et rapport/generes/*.tex
+
+Script done on 2026-12-01 06:01:31+01:00 [COMMAND_EXIT_CODE="0"]

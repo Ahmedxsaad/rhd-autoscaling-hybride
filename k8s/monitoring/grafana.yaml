@@ -1,0 +1,172 @@
+# Grafana (lecture seule, accès anonyme local) avec un tableau de bord provisionné pour la démonstration.
+# Panneaux : charge, latence p95 vs SLO, réplicas, débit, latence et CPU par service piloté.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-provisioning
+  namespace: monitoring
+data:
+  datasources.yaml: "apiVersion: 1\ndatasources:\n- access: proxy\n  isDefault: true\n\
+    \  jsonData:\n    timeInterval: 5s\n  name: Prometheus\n  type: prometheus\n \
+    \ uid: prom\n  url: http://prometheus.monitoring.svc.cluster.local:9090\n"
+  dashboards.yaml: "apiVersion: 1\nproviders:\n- name: autoscaling\n  options:\n \
+    \   path: /var/lib/grafana/dashboards\n  type: file\n"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-tableaux
+  namespace: monitoring
+data:
+  autoscaling.json: "{\n \"uid\": \"autoscaling\",\n \"title\": \"Agent hybride d'autoscaling\
+    \ — Online Boutique\",\n \"schemaVersion\": 39,\n \"refresh\": \"5s\",\n \"time\"\
+    : {\n  \"from\": \"now-15m\",\n  \"to\": \"now\"\n },\n \"panels\": [\n  {\n \
+    \  \"id\": 1,\n   \"type\": \"timeseries\",\n   \"title\": \"Charge entrante du\
+    \ frontend (requêtes/s)\",\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 0,\n\
+    \    \"w\": 12,\n    \"h\": 8\n   },\n   \"datasource\": {\n    \"type\": \"prometheus\"\
+    ,\n    \"uid\": \"prom\"\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n\
+    \     \"unit\": \"reqps\",\n     \"custom\": {\n      \"lineWidth\": 2,\n    \
+    \  \"fillOpacity\": 5\n     }\n    },\n    \"overrides\": []\n   },\n   \"options\"\
+    : {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"\
+    bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   },\n\
+    \   \"targets\": [\n    {\n     \"refId\": \"A\",\n     \"expr\": \"sum(rate(request_total{namespace=\\\
+    \"boutique\\\",direction=\\\"inbound\\\",deployment=\\\"frontend\\\"}[20s]))\"\
+    ,\n     \"legendFormat\": \"frontend\"\n    }\n   ]\n  },\n  {\n   \"id\": 2,\n\
+    \   \"type\": \"timeseries\",\n   \"title\": \"Latence p95 du frontend (ms) —\
+    \ SLO\",\n   \"gridPos\": {\n    \"x\": 12,\n    \"y\": 0,\n    \"w\": 12,\n \
+    \   \"h\": 8\n   },\n   \"datasource\": {\n    \"type\": \"prometheus\",\n   \
+    \ \"uid\": \"prom\"\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"\
+    unit\": \"ms\",\n     \"custom\": {\n      \"lineWidth\": 2,\n      \"fillOpacity\"\
+    : 5\n     }\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n    \"legend\"\
+    : {\n     \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n\
+    \    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   },\n   \"targets\": [\n\
+    \    {\n     \"refId\": \"A\",\n     \"expr\": \"histogram_quantile(0.95, sum\
+    \ by (le) (rate(response_latency_ms_bucket{namespace=\\\"boutique\\\",direction=\\\
+    \"inbound\\\",deployment=\\\"frontend\\\"}[30s])))\",\n     \"legendFormat\":\
+    \ \"p95\"\n    },\n    {\n     \"refId\": \"B\",\n     \"expr\": \"vector(500)\"\
+    ,\n     \"legendFormat\": \"seuil SLO\"\n    }\n   ]\n  },\n  {\n   \"id\": 3,\n\
+    \   \"type\": \"timeseries\",\n   \"title\": \"Réplicas en service par service\
+    \ piloté\",\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 8,\n    \"w\": 12,\n\
+    \    \"h\": 8\n   },\n   \"datasource\": {\n    \"type\": \"prometheus\",\n  \
+    \  \"uid\": \"prom\"\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n    \
+    \ \"unit\": \"short\",\n     \"custom\": {\n      \"lineWidth\": 2,\n      \"\
+    fillOpacity\": 5\n     }\n    },\n    \"overrides\": []\n   },\n   \"options\"\
+    : {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"\
+    bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   },\n\
+    \   \"targets\": [\n    {\n     \"refId\": \"A\",\n     \"expr\": \"count by (deployment)\
+    \ (up{job=\\\"linkerd-proxy\\\",deployment=~\\\"frontend|productcatalogservice|cartservice|recommendationservice|paymentservice\\\
+    \"} == 1)\",\n     \"legendFormat\": \"{{deployment}}\"\n    }\n   ]\n  },\n \
+    \ {\n   \"id\": 4,\n   \"type\": \"timeseries\",\n   \"title\": \"Débit par service\
+    \ (requêtes/s)\",\n   \"gridPos\": {\n    \"x\": 12,\n    \"y\": 8,\n    \"w\"\
+    : 12,\n    \"h\": 8\n   },\n   \"datasource\": {\n    \"type\": \"prometheus\"\
+    ,\n    \"uid\": \"prom\"\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n\
+    \     \"unit\": \"reqps\",\n     \"custom\": {\n      \"lineWidth\": 2,\n    \
+    \  \"fillOpacity\": 5\n     }\n    },\n    \"overrides\": []\n   },\n   \"options\"\
+    : {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"\
+    bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   },\n\
+    \   \"targets\": [\n    {\n     \"refId\": \"A\",\n     \"expr\": \"sum by (deployment)\
+    \ (rate(request_total{namespace=\\\"boutique\\\",direction=\\\"inbound\\\",deployment=~\\\
+    \"frontend|productcatalogservice|cartservice|recommendationservice|paymentservice\\\
+    \"}[20s]))\",\n     \"legendFormat\": \"{{deployment}}\"\n    }\n   ]\n  },\n\
+    \  {\n   \"id\": 5,\n   \"type\": \"timeseries\",\n   \"title\": \"Latence p95\
+    \ par service (ms)\",\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 16,\n    \"\
+    w\": 12,\n    \"h\": 8\n   },\n   \"datasource\": {\n    \"type\": \"prometheus\"\
+    ,\n    \"uid\": \"prom\"\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n\
+    \     \"unit\": \"ms\",\n     \"custom\": {\n      \"lineWidth\": 2,\n      \"\
+    fillOpacity\": 5\n     }\n    },\n    \"overrides\": []\n   },\n   \"options\"\
+    : {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"\
+    bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   },\n\
+    \   \"targets\": [\n    {\n     \"refId\": \"A\",\n     \"expr\": \"histogram_quantile(0.95,\
+    \ sum by (deployment, le) (rate(response_latency_ms_bucket{namespace=\\\"boutique\\\
+    \",direction=\\\"inbound\\\",deployment=~\\\"frontend|productcatalogservice|cartservice|recommendationservice|paymentservice\\\
+    \"}[30s])))\",\n     \"legendFormat\": \"{{deployment}}\"\n    }\n   ]\n  },\n\
+    \  {\n   \"id\": 6,\n   \"type\": \"timeseries\",\n   \"title\": \"CPU consommé\
+    \ par service (cœurs)\",\n   \"gridPos\": {\n    \"x\": 12,\n    \"y\": 16,\n\
+    \    \"w\": 12,\n    \"h\": 8\n   },\n   \"datasource\": {\n    \"type\": \"prometheus\"\
+    ,\n    \"uid\": \"prom\"\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n\
+    \     \"unit\": \"short\",\n     \"custom\": {\n      \"lineWidth\": 2,\n    \
+    \  \"fillOpacity\": 5\n     }\n    },\n    \"overrides\": []\n   },\n   \"options\"\
+    : {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"\
+    bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   },\n\
+    \   \"targets\": [\n    {\n     \"refId\": \"A\",\n     \"expr\": \"sum by (deployment)\
+    \ (label_replace(rate(container_cpu_usage_seconds_total{namespace=\\\"boutique\\\
+    \",container=\\\"server\\\"}[1m]), \\\"deployment\\\", \\\"$1\\\", \\\"pod\\\"\
+    , \\\"(.*)-[a-z0-9]+-[a-z0-9]+$\\\"))\",\n     \"legendFormat\": \"{{deployment}}\"\
+    \n    }\n   ]\n  }\n ],\n \"tags\": [\n  \"autoscaling\"\n ]\n}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: monitoring
+  labels:
+    app: grafana
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+      - name: grafana
+        image: grafana/grafana:13.3.1
+        env:
+        - name: GF_AUTH_ANONYMOUS_ENABLED
+          value: 'true'
+        - name: GF_AUTH_ANONYMOUS_ORG_ROLE
+          value: Viewer
+        - name: GF_AUTH_DISABLE_LOGIN_FORM
+          value: 'true'
+        - name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH
+          value: /var/lib/grafana/dashboards/autoscaling.json
+        - name: GF_ANALYTICS_REPORTING_ENABLED
+          value: 'false'
+        - name: GF_ANALYTICS_CHECK_FOR_UPDATES
+          value: 'false'
+        - name: GF_NEWS_NEWS_FEED_ENABLED
+          value: 'false'
+        ports:
+        - containerPort: 3000
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 3000
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 400Mi
+        volumeMounts:
+        - name: prov
+          mountPath: /etc/grafana/provisioning/datasources/datasources.yaml
+          subPath: datasources.yaml
+        - name: prov
+          mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
+          subPath: dashboards.yaml
+        - name: tableaux
+          mountPath: /var/lib/grafana/dashboards
+      volumes:
+      - name: prov
+        configMap:
+          name: grafana-provisioning
+      - name: tableaux
+        configMap:
+          name: grafana-tableaux
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  selector:
+    app: grafana
+  ports:
+  - port: 3000
+    targetPort: 3000
