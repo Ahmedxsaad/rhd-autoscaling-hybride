@@ -18,7 +18,7 @@ from locust import FastHttpUser, LoadTestShape, events, task, constant_throughpu
 
 PROFIL = os.environ.get("PROFIL", "/charge/profils/rafales.csv")
 MELANGE = os.environ.get("MELANGE", "defaut")
-GRAINE = int(os.environ.get("GRAINE", "1"))
+GRAINE = int(os.environ.get("GRAINE", "42"))
 SORTIE = os.environ.get("SORTIE", "")
 
 random.seed(GRAINE)
