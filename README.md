@@ -12,23 +12,9 @@ Ce dépôt contient tout le nécessaire pour déployer et exécuter notre soluti
 
 Rien n'est installé sur le système : les outils (kind, kubectl, linkerd) sont téléchargés dans `outils/`, l'environnement Python dans `.venv/`, et le kubeconfig reste dans `outils/kubeconfig` (le `~/.kube` de l'utilisateur n'est pas touché). `./nettoyer.sh` supprime tout ce qui a été créé hors du dossier.
 
-```
-                 requêtes HTTP                  « scrape » 5 s
-  Locust ──────────────────▶ Online Boutique ──────────────▶ Prometheus
- (ns bench)                  (ns boutique,                  (ns monitoring)
-                              proxys Linkerd)                    │ PromQL
-                                   ▲                             ▼
-                                   │ patch scale          ┌──────────────────────────────────────┐
-                                   └───── API Kubernetes ◀─│ Agent hybride (ns autoscaling), Δ=10 s │
-                                                          │ M1 perception → M2 prévision quantile │
-                                                          │ → M3 MPC  ┐                           │
-                                                          │ M4 plancher réactif ┘→ M5 arbitrage   │
-                                                          │ → M6 stabilisation → M7 application   │
-                                                          └──────────────────────────────────────┘
-                                                                      │ traces CSV (volume de l'hôte)
-                                                                      ▼
-                                                                 resultats/brut/
-```
+![Architecture : banc d'essai et agent hybride](docs/diagrams/architecture.png)
+
+Namespaces : `bench` (Locust), `boutique` (application et proxys Linkerd), `monitoring` (Prometheus, Grafana) et `autoscaling` (agent). L'agent écrit la trace CSV de chaque cycle dans `resultats/brut/`, monté depuis l'hôte. Le schéma est un fichier Excalidraw modifiable (`docs/diagrams/`).
 
 ---
 
@@ -204,6 +190,7 @@ resultats/      calibration/, prevision/, tableaux/, figures/ (brut/ : traces de
 rapport/        rapport (article scientifique, LaTeX + PDF) ; compiler.sh
 video/          vidéos : scènes de terminal réelles (scenes/, sessions/), diapositives (diapos/),
                 narrations (scenarios/), rendu et montage (rendu_terminal.py, assembler.py)
+docs/diagrams/  schémas Excalidraw : spécifications JSON, scènes .excalidraw, PNG ; construire.sh
 sujet/          énoncé, livrable de conception
 ```
 
@@ -214,6 +201,7 @@ sujet/          énoncé, livrable de conception
 | Rapport (PDF) | `rapport/compiler.sh` | nécessite une distribution LaTeX (pdflatex, bibtex) |
 | Vidéo d'installation et de test | `video/enregistrer.sh` puis `.venv/bin/python video/assembler.py video/scenarios/installation.yaml video/installation.mp4` | l'enregistrement réinstalle le cluster (≈ 25 min) ; voix de synthèse piper (`~/.local/bin/piper`, modèle `fr_FR-tom-medium` dans `video/voix/`) et ffmpeg |
 | Pitch | `.venv/bin/python video/assembler.py video/scenarios/pitch.yaml video/pitch.mp4` | diapositives : `video/diapos/pitch.tex` |
+| Schémas (architecture, pitch) | `docs/diagrams/construire.sh` | outil Excalidraw local en conteneurs (canevas http://127.0.0.1:3210) ; chaque PNG contient sa scène et se rouvre dans Excalidraw |
 | README au format Word | `scripts/readme-word.sh` | LibreOffice, avec un profil temporaire |
 
 ---

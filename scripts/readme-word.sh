@@ -11,12 +11,13 @@ trap 'rm -rf -- "${profil:?}" "${travail:?}"' EXIT
 .venv/bin/python - "$travail/README.html" <<'PY'
 import pathlib, sys, markdown
 corps = markdown.markdown(pathlib.Path("README.md").read_text(), extensions=["tables", "fenced_code", "sane_lists"])
-# Le schéma ASCII du README ne s'affiche pas correctement dans Word (polices de dessin de boîtes) :
-# on le remplace par la diapositive d'architecture, intégrée dans le document.
+# Les images du README (schémas) sont intégrées dans le document, à la largeur de la page.
 import base64, re
-image = base64.b64encode(pathlib.Path("video/diapos/png/diapo-2.png").read_bytes()).decode()
-corps = re.sub(r"<pre><code>.*?</code></pre>", f'<p><img src="data:image/png;base64,{image}" width="620"></p>',
-               corps, count=1, flags=re.S)
+def integrer(m):
+    alt, chemin = m.groups()
+    image = base64.b64encode(pathlib.Path(chemin).read_bytes()).decode()
+    return f'<img alt="{alt}" src="data:image/png;base64,{image}" width="620" />'
+corps = re.sub(r'<img alt="([^"]*)" src="([^"]+\.png)" />', integrer, corps)
 style = """<style>
 body { font-family: 'Liberation Sans', Arial, sans-serif; font-size: 10.5pt; }
 h1 { color: #004884; font-size: 20pt; } h2 { color: #004884; font-size: 14pt; } h3 { font-size: 12pt; }

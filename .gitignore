@@ -38,3 +38,4 @@ video/diapos/*.toc
 sujet/papiers-exemples/
 # Session de test de la chaîne vidéo
 video/sessions/essai.*
+docs/diagrams/_*

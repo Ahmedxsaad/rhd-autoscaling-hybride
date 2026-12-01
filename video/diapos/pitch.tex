@@ -5,6 +5,7 @@
 \usepackage[french,provide=*]{babel}
 \usepackage{tikz}
 \usepackage{booktabs}
+\usepackage{array}
 \usetikzlibrary{arrows.meta,positioning}
 \usetheme[progressbar=none, sectionpage=none, numbering=none]{metropolis}
 \definecolor{bleuRT}{RGB}{0,72,132}
@@ -53,14 +54,14 @@
 % 3 — solution
 \begin{frame}{Notre solution : trois paradigmes dans une seule boucle}
 \centering
-\begin{tikzpicture}[font=\normalsize, >=Stealth,
-  b/.style={draw, rounded corners=4pt, align=center, text width=3.6cm, minimum height=2.3cm, inner sep=6pt, line width=0.8pt}]
-  \node[b, fill=blue!8]   (p) at (0,0)   {\textbf{Prévoir}\\[3pt]\small IA : prévision quantile\\ + correction conforme\\ (incertitude calibrée)};
-  \node[b, fill=orange!12] (d) at (4.6,0) {\textbf{Décider}\\[3pt]\small contrôle prédictif :\\ coût, déficit\\ et stabilité};
-  \node[b, fill=green!12] (s) at (9.2,0) {\textbf{Protéger}\\[3pt]\small plancher réactif\\ prioritaire, repli\\ si la prévision échoue};
-  \draw[->, line width=1.2pt] (p) -- (d); \draw[->, line width=1.2pt] (d) -- (s);
-  \node[below=0.5cm of d, align=center] {\small toutes les 10\,s, pour chaque microservice, à partir des métriques du service mesh Linkerd};
-\end{tikzpicture}
+\vspace*{0.3cm}
+\includegraphics[width=\textwidth]{../../docs/diagrams/pitch-solution.png}\par\vspace{0.6cm}
+{\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\textwidth}@{\hspace{0.05\textwidth}}>{\raggedright\arraybackslash}p{0.3\textwidth}@{\hspace{0.05\textwidth}}>{\raggedright\arraybackslash}p{0.3\textwidth}@{}}
+\textbf{\color{magenta!70!black}Prévoir} : prévision quantile + correction conforme, incertitude calibrée &
+\textbf{\color{orange!80!black}Décider} : contrôle prédictif, entre coût, risque et stabilité &
+\textbf{\color{green!45!black}Protéger} : plancher réactif prioritaire, repli si la prévision tombe en panne
+\end{tabular}}\par\vspace{0.4cm}
+{\small pour chaque microservice, à partir des métriques du service mesh Linkerd}
 \end{frame}
 
 % 4 — démonstration sur une trace réelle

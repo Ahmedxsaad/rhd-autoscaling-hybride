@@ -3,47 +3,12 @@
 
 \begin{figure*}[t]
 \centering
-\begin{tikzpicture}[
-  font=\footnotesize, >=Stealth,
-  bloc/.style={draw, rounded corners=2pt, align=center, text width=2.35cm, minimum height=9mm, inner sep=2pt, fill=white},
-  ext/.style={bloc, fill=gray!12},
-  ia/.style={bloc, fill=blue!10, draw=blue!60!black},
-  cl/.style={bloc, fill=orange!14, draw=orange!70!black},
-  sur/.style={bloc, fill=green!12, draw=green!50!black},
-  fl/.style={->, thick}]
-  % banc d'essai (en haut, de droite à gauche)
-  \node[ext] (locust) at (8.6, 1.45) {Locust\\\scriptsize profils de charge};
-  \node[ext] (app)    at (8.6, 0)    {Online Boutique\\\scriptsize 11 services + proxys Linkerd};
-  \node[ext] (prom)   at (1.3, 0)    {Prometheus\\\scriptsize collecte toutes les 5\,s};
-  \node[ext] (api)    at (15.9, 0)   {API Kubernetes\\\scriptsize sous-ressource \texttt{scale}};
-  \draw[fl] (locust) -- node[right, font=\scriptsize]{HTTP} (app);
-  \draw[fl] (app) -- node[above, font=\scriptsize]{débit, latence, CPU} (prom);
-  \draw[fl] (api) -- node[above, font=\scriptsize]{réplicas} (app);
-  % agent (en bas, de gauche à droite)
-  \node[bloc] (m1) at (1.3, -2.5)  {M1 Perception\\\scriptsize état $x_s(t)$, diagnostic};
-  \node[ia]   (m2) at (4.1, -2.5)  {M2 Prévision\\\scriptsize $\hat\lambda$, $\lamq$ (GBR + CQR)};
-  \node[cl]   (m3) at (6.9, -2.5)  {M3 Décision\\\scriptsize MPC, éq.~(\ref{eq:mpc})};
-  \node[sur]  (m4) at (6.9, -3.85) {M4 Plancher réactif\\\scriptsize éq.~(\ref{eq:besoin})};
-  \node[sur]  (m5) at (10.3, -2.5) {M5 Arbitrage\\\scriptsize plancher prioritaire, repli};
-  \node[sur]  (m6) at (13.1, -2.5) {M6 Stabilisation\\\scriptsize descentes seulement};
-  \node[bloc] (m7) at (15.9, -2.5) {M7 Application\\\scriptsize écrivain unique, traces};
-  \draw[fl] (prom) -- node[left, font=\scriptsize]{PromQL} (m1);
-  \draw[fl] (m1) -- (m2);
-  \draw[fl] (m2) -- (m3);
-  \draw[fl] (m3) -- node[above, font=\scriptsize]{$\rpred$} (m5);
-  \draw[fl] (m1.south) |- (m4.west);
-  \draw[fl] (m4.east) -| node[below, pos=0.25, font=\scriptsize]{$\rreact$} (m5.south);
-  \draw[fl] (m5) -- (m6);
-  \draw[fl] (m6) -- node[above, font=\scriptsize]{$\rcible$} (m7);
-  \draw[fl] (m7) -- node[right, font=\scriptsize]{\texttt{patch scale}} (api);
-  \begin{scope}[on background layer]
-    \node[draw=blue!50!black, dashed, rounded corners, fit=(m1)(m4)(m7), inner sep=5pt] (agent) {};
-  \end{scope}
-  \node[font=\footnotesize\bfseries, text=blue!50!black, anchor=north east] at (agent.south east)
-       {Agent hybride (namespace \texttt{autoscaling}), boucle de période $\Delta = 10$\,s};
-\end{tikzpicture}
-\caption{Boucle fermée de l'agent hybride. Bleu : apprentissage ; orange : optimisation et contrôle ; vert :
-règles de sûreté. M1 n'accède à l'API Kubernetes qu'en lecture ; M7 est le seul module qui y écrit.}
+\includegraphics[width=\textwidth]{../docs/diagrams/architecture-rapport.png}
+\caption{Boucle fermée de l'agent hybride, exécutée toutes les 10\,s (schéma Excalidraw, \texttt{docs/diagrams/}).
+M1 lit les métriques collectées par Prometheus ; la consigne prédite (M2, M3) et le plancher réactif (M4) se
+rejoignent dans l'arbitrage M5, cœur hybride de l'agent ; M6 temporise les descentes et M7 écrit la consigne
+dans la sous-ressource \texttt{scale}. M1 n'accède à l'API Kubernetes qu'en lecture ; M7 est le seul module qui
+y écrit.}
 \label{fig:architecture}
 \end{figure*}
 

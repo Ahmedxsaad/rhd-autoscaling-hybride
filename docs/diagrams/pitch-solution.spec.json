@@ -1,0 +1,23 @@
+{
+  "direction": "RIGHT",
+  "destination": "slide",
+  "zones": [
+    { "id": "agent", "label": "Agent hybride · toutes les 10 s", "color": "service" }
+  ],
+  "nodes": [
+    { "id": "mesures", "label": "Linkerd", "sub": "débit, latence", "color": "infra", "icon": "gb:Linkerd" },
+    { "id": "prevoir", "label": "Prévoir", "sub": "IA, borne calibrée", "zone": "agent", "color": "ai", "icon": "tabler:Chart line" },
+    { "id": "decider", "label": "Décider", "sub": "contrôle prédictif", "zone": "agent", "color": "orange", "icon": "tabler:Adjustments" },
+    { "id": "proteger", "label": "Protéger", "sub": "plancher prioritaire", "zone": "agent", "color": "green", "icon": "tabler:Shield check", "highlight": true },
+    { "id": "k8s", "label": "Kubernetes", "sub": "réplicas", "color": "infra", "icon": "gb:Kubernetes" }
+  ],
+  "edges": [
+    { "from": "mesures", "to": "prevoir" },
+    { "from": "prevoir", "to": "decider" },
+    { "from": "decider", "to": "proteger" },
+    { "from": "mesures", "to": "proteger", "label": "sans IA", "style": "dotted" },
+    { "from": "proteger", "to": "k8s" }
+  ],
+  "legend": false,
+  "theme": "sketch"
+}

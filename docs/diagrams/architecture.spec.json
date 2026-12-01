@@ -1,0 +1,35 @@
+{
+  "direction": "AUTO",
+  "destination": "slide",
+  "zones": [
+    { "id": "banc", "label": "Banc d'essai · cluster kind", "color": "infra" },
+    { "id": "agent", "label": "Agent hybride · namespace autoscaling · cycle de 10 s", "color": "service" }
+  ],
+  "nodes": [
+    { "id": "app", "label": "Online Boutique", "sub": "11 services\nLinkerd, Locust", "zone": "banc", "icon": "tabler:Shopping cart" },
+    { "id": "prom", "label": "Prometheus", "sub": "collecte\ntoutes les 5 s", "zone": "banc", "icon": "gb:Prometheus" },
+    { "id": "m1", "label": "M1 Perception", "sub": "débit, latence,\nCPU", "zone": "agent", "icon": "tabler:Eye" },
+    { "id": "m2", "label": "M2 Prévision", "sub": "quantile\n+ CQR", "zone": "agent", "color": "ai", "icon": "tabler:Chart line" },
+    { "id": "m3", "label": "M3 Décision", "sub": "contrôle\nprédictif (MPC)", "zone": "agent", "color": "orange", "icon": "tabler:Adjustments" },
+    { "id": "m4", "label": "M4 Plancher", "sub": "réactif,\nsans IA", "zone": "agent", "color": "green", "icon": "tabler:Shield" },
+    { "id": "m5", "label": "M5 Arbitrage", "sub": "plancher\nprioritaire", "zone": "agent", "color": "green", "icon": "tabler:Scale", "highlight": true },
+    { "id": "m6", "label": "M6 Stabilisation", "sub": "descentes\ntemporisées", "zone": "agent", "color": "green", "icon": "tabler:Clock" },
+    { "id": "m7", "label": "M7 Application", "sub": "écrivain unique\n+ traces CSV", "zone": "agent", "icon": "tabler:Send" },
+    { "id": "api", "label": "API Kubernetes", "sub": "sous-ressource\nscale", "zone": "banc", "icon": "gb:Kubernetes" }
+  ],
+  "edges": [
+    { "from": "app", "to": "prom", "label": "métriques" },
+    { "from": "prom", "to": "m1", "step": 1, "label": "M1 lit débit, latence et CPU" },
+    { "from": "m1", "to": "m2", "step": 2, "label": "M2 prévoit la charge (borne q)" },
+    { "from": "m2", "to": "m3", "step": 3, "label": "M3 optimise les réplicas (MPC)" },
+    { "from": "m1", "to": "m4", "step": 4, "label": "M4 calcule le plancher mesuré" },
+    { "from": "m3", "to": "m5", "step": 5, "label": "M5 garde le plancher prioritaire" },
+    { "from": "m4", "to": "m5" },
+    { "from": "m5", "to": "m6", "step": 6, "label": "M6 temporise les descentes" },
+    { "from": "m6", "to": "m7" },
+    { "from": "m7", "to": "api", "step": 7, "label": "M7 applique patch scale" },
+    { "from": "api", "to": "app", "label": "réplicas" }
+  ],
+  "legend": { "solid": "mesure ou commande", "ai": "apprentissage (IA)", "orange": "optimisation", "green": "règles de sûreté", "highlight": "cœur hybride" },
+  "theme": "sketch"
+}

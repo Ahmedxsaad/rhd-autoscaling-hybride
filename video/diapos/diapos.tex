@@ -37,39 +37,7 @@
 % 2 — architecture
 \begin{frame}{Architecture : une boucle fermée toutes les 10 s}
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[font=\footnotesize, >=Stealth,
-  b/.style={draw, rounded corners=2pt, align=center, text width=2.08cm, minimum height=1.5cm, inner sep=2pt},
-  ext/.style={b, fill=gray!12, text width=2.3cm, minimum height=1.1cm}, ia/.style={b, fill=blue!10},
-  cl/.style={b, fill=orange!14}, su/.style={b, fill=green!12}, f/.style={->, thick},
-  sous/.style={font=\scriptsize}]
-  % plate-forme
-  \node[ext] (l) at (7.375,1.45) {Locust\\{\scriptsize charge réelle}};
-  \node[ext] (a) at (7.375,0)    {Online Boutique\\{\scriptsize 11 services + Linkerd}};
-  \node[ext] (p) at (1.0,0)    {Prometheus\\{\scriptsize toutes les 5 s}};
-  \node[ext] (k) at (13.75,0)   {API Kubernetes\\{\scriptsize \texttt{scale}}};
-  \draw[f] (l) -- (a);
-  \draw[f] (a) -- node[above, sous]{métriques} (p);
-  \draw[f] (k) -- node[above, sous]{réplicas} (a);
-  % agent : M1 → M2 → M3 → M5 → M6 → M7, et M1 → M4 → M5
-  \node[b]  (m1) at (1.0,-2.4)  {M1\\Perception\\{\scriptsize Prometheus}};
-  \node[ia] (m2) at (3.55,-2.4)  {M2\\Prévision\\{\scriptsize quantile + CQR}};
-  \node[cl] (m3) at (6.1,-2.4)  {M3\\Décision\\{\scriptsize MPC}};
-  \node[su] (m5) at (8.65,-2.4)  {M5\\Arbitrage\\{\scriptsize repli}};
-  \node[su] (m6) at (11.2,-2.4) {M6\\Stabilisation\\{\scriptsize descentes}};
-  \node[b]  (m7) at (13.75,-2.4) {M7\\Application\\{\scriptsize écrivain unique}};
-  \node[su] (m4) at (6.1,-4.3)  {M4\\Plancher\\{\scriptsize réactif}};
-  \draw[f] (p) -- (m1);
-  \draw[f] (m1) -- (m2); \draw[f] (m2) -- (m3); \draw[f] (m3) -- (m5);
-  \draw[f] (m5) -- (m6); \draw[f] (m6) -- (m7); \draw[f] (m7) -- (k);
-  \draw[f] (m1.south) |- (m4.west);
-  \draw[f] (m4.east) -| (m5.south);
-  \begin{scope}[on background layer]
-    \node[draw=bleuRT, dashed, rounded corners, fit=(m1)(m4)(m7), inner sep=7pt] (agent) {};
-  \end{scope}
-  \node[sous, text=bleuRT, anchor=south east, inner sep=4pt] at (agent.south east)
-       {Agent hybride (namespace \texttt{autoscaling})};
-\end{tikzpicture}}
+\includegraphics[width=\textwidth,height=0.84\textheight,keepaspectratio]{../../docs/diagrams/architecture.png}
 \end{frame}
 
 % 3 — résultats
