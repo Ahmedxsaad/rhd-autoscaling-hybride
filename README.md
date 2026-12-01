@@ -237,3 +237,4 @@ Les résultats et le code restent dans le dossier. Pour tout effacer, supprimez 
 kind v0.33.0 · Kubernetes v1.37.0 (kindest/node) · kubectl v1.37.0 · Linkerd edge-26.10.2 · Gateway API v1.5.1 ·
 Online Boutique v0.10.7 · Prometheus v3.16.0 · Grafana 13.3.1 · metrics-server v0.9.1 · Locust 2.47.0 ·
 Python 3.14 · scikit-learn 1.9.1 · numpy 2.5.5 · pandas 3.1.2 · client Kubernetes Python 37.0.3.
+Temporary change 3
