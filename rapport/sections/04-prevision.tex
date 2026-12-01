@@ -1,7 +1,7 @@
-\section{Prévision de la charge avec incertitude}
+\subsection{Prévision de la charge avec incertitude (M2)}
 \label{sec:prevision}
 
-\subsection{Modèle}
+\subsubsection{Modèle}
 M2 prévoit directement, pour chaque horizon $k = 1, \dots, H$ ($H = 6$, soit 60\,s, au-delà du plus long
 $\Tstart$ mesuré), la charge $\lambda_{t+k}$ à partir des $L = 12$ dernières mesures (2 minutes). La fenêtre
 est normalisée par sa moyenne $m_t$, ce qui rend le modèle indépendant de l'échelle : un même modèle sert aux
@@ -16,7 +16,7 @@ unilatérale de la CQR~\cite{cqr} : le quantile empirique d'ordre $\lceil (n+1) 
 $y - \hat f_q(x)$ sur un jeu de calibration séparé, calculé pour chaque horizon. Des modèles sont entraînés pour
 $q \in \{0{,}7 ; 0{,}8 ; 0{,}9 ; 0{,}95 ; 0{,}99\}$.
 
-\subsection{Données et séparation stricte}
+\subsubsection{Données et séparation stricte}
 L'entraînement n'utilise aucune donnée des campagnes. Il s'appuie sur 280 séries de 8 minutes : des profils
 synthétiques (charge bruitée, paliers, rafales à instants et amplitudes aléatoires, graines 1000+) à des
 échelles tirées au hasard, et les semaines 0 à 3 d'une trace horaire publique de pages vues de Wikipédia
@@ -25,7 +25,7 @@ de l'agent (moyenne glissante de 20\,s échantillonnée toutes les 10\,s, bruit 
 conforme utilise d'autres graines (2000+), et le test des séries jamais vues (graines 3000+ et semaines 4 et
 5 de Wikipédia). Les campagnes sur le cluster utilisent encore d'autres graines (11 à 62).
 
-\subsection{Évaluation hors ligne}
+\subsubsection{Évaluation hors ligne}
 Le tableau~\ref{tab:prevision} compare le modèle à deux références sur le jeu de test (1905 fenêtres) :
 une régression quantile linéaire~\cite{koenker} avec la même correction conforme, et la méthode naïve
 « dernière valeur + 20\,\% ». Le \emph{gradient boosting} divise la perte pinball par 1,8 par rapport au

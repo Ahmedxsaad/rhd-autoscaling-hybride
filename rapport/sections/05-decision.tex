@@ -1,7 +1,7 @@
-\section{Décision, arbitrage et stabilisation}
+\subsection{Décision, arbitrage et stabilisation (M3 à M6)}
 \label{sec:decision}
 
-\subsection{Branche prédictive (M3)}
+\subsubsection{Branche prédictive (M3)}
 Une consigne n'étant effective qu'après $\kstart$ cycles, la décision ne considère que les horizons
 $\kstart \le k \le H$. La \emph{stratégie 1} (configuration C2) dimensionne directement sur la borne haute :
 \begin{equation}
@@ -20,13 +20,13 @@ suivant. L'espace de recherche se réduit aux $r_{\max} - r_{\min} + 1 = 8$ vale
 est borné et connu, sans solveur. Avec $c_v > c_r$, le MPC couvre un besoin qui dure, mais peut ignorer un pic
 isolé d'un seul pas, et le terme $c_\Delta$ freine les allers-retours.
 
-\subsection{Plancher réactif (M4)}
+\subsubsection{Plancher réactif (M4)}
 $\rreact(t) = \min\big(r_{\max}, \max(r_{\min}, n_s(\lambda_s(t)))\big)$ applique l'équation~(\ref{eq:besoin})
 à la charge mesurée. C'est une version explicite et auditable du principe du HPA, mais sur un signal différent :
 le débit rapporté à une capacité calibrée, et non le CPU. Ce choix compte pour les services limités par
-la concurrence (section~\ref{sec:protocole}).
+la concurrence (section~\ref{sec:calibration}).
 
-\subsection{Arbitrage (M5) et stabilisation (M6)}
+\subsubsection{Arbitrage (M5) et stabilisation (M6)}
 L'arbitrage retient $\max(\rpred, \rreact)$ ; si la prévision a échoué, $\rpred := \rreact$ (mode repli).
 La stabilisation $S(\cdot)$ ne s'applique qu'aux descentes : une descente n'est permise que 60\,s après la
 dernière montée et d'au plus un réplica par cycle. Le plancher est ensuite réimposé :
@@ -39,7 +39,7 @@ plancher, (iii) l'agent dégradé reste un autoscaler réactif fonctionnel. Le p
 sous-dimensionnement sans le supprimer : comme toute correction réactive, il agit après observation et subit
 encore $\Tstart$.
 
-\subsection{Diagnostic (BF02)}
+\subsubsection{Diagnostic (BF02)}
 M1 désigne à chaque cycle le service le plus probablement saturé, comme celui dont l'indicateur local
 $\lambda_s / (r^{\mathrm{prêts}}_s\, \mu_s)$ est maximal s'il dépasse 0,9, plutôt qu'à partir de la latence de
 bout en bout, qui est un signal partagé. Ce diagnostic est tracé, mais il n'influe pas sur la décision.

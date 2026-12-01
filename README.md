@@ -153,7 +153,7 @@ Comparaisons appariées : chaque paire reçoit exactement la même charge (même
 - Le HPA ne met jamais `cartservice` à l'échelle (saturation par la concurrence, CPU bas) ; l'agent le monte à 3 réplicas.
 - Surcoût de l'agent : 85 ms par cycle pour 5 services (< 1 % de Δ).
 
-Détail, figures et limites : `rapport/rapport.pdf`, sections 8 et 9.
+Détail, figures et limites : `rapport/rapport.pdf`, sections 4.2 (tests et résultats) et 5.1 (limites).
 
 ---
 

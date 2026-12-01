@@ -1,4 +1,4 @@
-\section{Architecture de l'agent hybride}
+\section{Architecture de la solution}
 \label{sec:architecture}
 
 \begin{figure*}[t]
@@ -12,6 +12,31 @@ y écrit.}
 \label{fig:architecture}
 \end{figure*}
 
+\subsection{Formulation du problème}
+\label{sec:probleme}
+
+Soit $\mathcal{S}$ l'ensemble des services pilotés. Pour $s \in \mathcal{S}$, $\lambda_s(t)$ désigne le débit
+de requêtes entrantes mesuré au cycle $t$ (période $\Delta$), $r_s(t)$ le nombre de réplicas demandés et
+$\mu_s$ le débit soutenable par un réplica, mesuré expérimentalement. Avec un taux d'utilisation cible
+$\rho^\star \in (0,1)$, qui ménage une marge, le besoin associé à une charge $\lambda$ vaut :
+\begin{equation}
+  n_s(\lambda) = \left\lceil \frac{\lambda}{\rho^\star \mu_s} \right\rceil .
+  \label{eq:besoin}
+\end{equation}
+Toute consigne est bornée par $[r_{\min}, r_{\max}]$. Une consigne décidée au cycle $t$ n'apporte de capacité
+qu'après $\Tstart$, soit $\kstart = \lceil \Tstart / \Delta \rceil$ cycles ; une suppression, en revanche, est
+immédiate.
+
+\paragraph{SLO.} La qualité de service est mesurée côté client par la latence de bout en bout. Une
+violation est comptée chaque fois que la latence p95, calculée sur une fenêtre glissante de $W = 30$\,s,
+dépasse le seuil $L^\star$. On rapporte la durée cumulée en violation et le nombre d'épisodes.
+
+\paragraph{Objectif.} Sur un profil de charge donné, minimiser conjointement (i) la durée de violation du
+SLO et les latences p95/p99, (ii) le coût en réplicas-heures $\sum_s \sum_t r^{\mathrm{prêts}}_s(t)\,\Delta$,
+(iii) le nombre de changements de consigne (stabilité), sous la contrainte qu'un seul mécanisme écrive le
+nombre de réplicas d'un \emph{Deployment}. Ces objectifs sont antagonistes ; nous les présentons séparément
+et sous forme de frontière coût/SLO plutôt que de les agréger arbitrairement.
+
 \subsection{Boucle de contrôle}
 L'agent est un contrôleur externe à l'application, qui exécute toutes les $\Delta = 10$\,s la boucle de la
 figure~\ref{fig:architecture} : mesurer, prévoir, décider, arbitrer, stabiliser, appliquer et tracer. Il
@@ -21,6 +46,7 @@ le débit et la latence par service proviennent des proxys Linkerd injectés dan
 cAdvisor.
 
 \subsection{Modules}
+\label{sec:modules}
 Le tableau~\ref{tab:modules} donne le contrat de chaque module. Les modules M2 à M6 sont des fonctions
 pures, testées isolément par quinze tests de contrat (par exemple : « une montée n'est jamais retardée »,
 « la consigne finale n'est jamais sous le plancher », « une panne de prévision déclenche le repli »). On peut
@@ -59,5 +85,5 @@ Une prévision qui lève une exception, dépasse son budget de temps (2\,s) ou m
 basculer l'agent en mode \emph{repli} : $\rpred := \rreact$, et la boucle continue. Une mesure absente ou
 plus vieille que 30\,s interdit toute descente pour le service concerné. Une sonde de vivacité redémarre
 l'agent si la boucle se bloque plus de 60\,s ; pendant ce temps, les réplicas restent figés à leur dernière
-valeur, ce qui est sûr à la montée mais pas pendant une rafale (limite discutée en
-section~\ref{sec:discussion}).
+valeur, ce qui est sûr à la montée mais pas pendant une rafale (voir les limites,
+section~\ref{sec:limites}).

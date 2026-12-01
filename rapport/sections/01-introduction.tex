@@ -15,7 +15,7 @@ Deux difficultés propres aux microservices aggravent ce compromis. D'une part, 
 dégrade la latence de tous ceux qui l'appellent : la latence de bout en bout est un signal partagé, qui
 ne désigne pas le service à mettre à l'échelle~\cite{firm,alibaba}. D'autre part, la métrique CPU ne révèle
 pas toutes les saturations : un service limité par sa concurrence (pool de threads, connexions) peut être
-saturé avec un CPU presque inactif. Nous l'observons sur notre banc (section~\ref{sec:protocole}).
+saturé avec un CPU presque inactif. Nous l'observons sur notre banc (section~\ref{sec:calibration}).
 
 \paragraph{Problématique.} Comment décider du nombre de réplicas de chaque microservice de façon assez
 anticipative pour absorber les rafales, tout en restant sûr lorsque la prévision se trompe et stable pour
@@ -50,7 +50,8 @@ MAPE-K~\cite{kephart}, qui combine trois paradigmes complémentaires :
         panier, limitée par la concurrence ; une capacité par réplica calibrée en débit la corrige.
 \end{itemize}
 
-La suite est organisée ainsi : la section~\ref{sec:etat} situe nos travaux, la section~\ref{sec:probleme}
-formalise le problème, les sections~\ref{sec:architecture} à~\ref{sec:decision} décrivent l'agent, la
-section~\ref{sec:protocole} le banc d'essai et le protocole, la section~\ref{sec:resultats} les résultats,
-discutés avec leurs limites en section~\ref{sec:discussion}.
+La suite est organisée ainsi : la section~\ref{sec:etat} présente l'état de l'art ; la
+section~\ref{sec:architecture} décrit l'architecture de la solution, de la formulation du problème aux modules
+de prévision et de décision ; la section~\ref{sec:implementation} présente son implémentation, c'est-à-dire le
+déploiement du banc d'essai et de l'agent, puis les tests et leurs résultats ; la section~\ref{sec:conclusion}
+conclut, avec les limites de ce travail et ses perspectives.

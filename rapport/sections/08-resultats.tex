@@ -1,12 +1,8 @@
-\section{Résultats}
-\label{sec:resultats}
-
 % Les nombres viennent de rapport/chiffres.tex et rapport/generes/*.tex (experiences/chiffres_rapport.py).
 
-Les 57 exécutions prévues ont toutes abouti (environ 8,8 minutes chacune). Sauf mention contraire, les
-valeurs sont des moyennes sur les graines, avec la demi-largeur de l'intervalle de confiance à 95\,\%.
+Les 57 exécutions prévues ont toutes abouti. Sauf mention contraire, dans la suite, les valeurs sont des moyennes sur les graines, avec la demi-largeur de l'intervalle de confiance à 95\,\%.
 
-\subsection{Campagne principale : rafales}
+\subsubsection{Campagne principale : rafales}
 \label{sec:res-principal}
 Le tableau~\ref{tab:principal} et la figure~\ref{fig:barres-principal} résument la campagne principale. En
 moyenne, l'hybride C4 réduit la durée en violation par rapport au HPA natif
@@ -60,7 +56,7 @@ et p95 glissante (échelle logarithmique ; en pointillés rouges, le seuil $L^\s
 \label{fig:chrono-principal}
 \end{figure}
 
-\subsection{Ablation à trois bras}
+\subsubsection{Ablation à trois bras}
 \label{sec:res-ablation}
 Pour gagner en puissance statistique, le tableau~\ref{tab:apparie} regroupe toutes les paires (campagne,
 graine) où deux configurations ont reçu la même charge, et applique le test des rangs signés de Wilcoxon.
@@ -96,7 +92,7 @@ significativement la latence moyenne, mais ils suppriment des cas défavorables 
 coût. Le plancher seul (C1b), qui utilise le même signal que l'agent, ne fait qu'un peu mieux que le HPA :
 l'essentiel du gain ne vient pas du signal mais de la prévision, et la fiabilité vient du plancher.
 
-\subsection{Autres profils et généralisation}
+\subsubsection{Autres profils et généralisation}
 \label{sec:res-autres}
 Le tableau~\ref{tab:campagnes-res} donne les autres campagnes. Sur les \emph{rampes et plateaux}, C4 n'a
 aucune violation sur les trois graines, contre \val{paliers}{C1_hpa}{violation_s}\,s pour le HPA et
@@ -122,7 +118,7 @@ panier (2 graines) : moyenne $\pm$ demi-IC 95\,\%.}
 \resizebox{\columnwidth}{!}{\input{generes/tab_campagnes}}
 \end{table}
 
-\subsection{Propagation d'un goulot : le panier}
+\subsubsection{Propagation d'un goulot : le panier}
 \label{sec:res-panier}
 Avec des rafales supplémentaires centrées sur le panier, le HPA ne met jamais \texttt{cartservice} à l'échelle :
 il reste à 1 réplica dans les deux graines, car son CPU reste loin de la cible de 50\,\%
@@ -143,7 +139,7 @@ monte à 3.}
 \label{fig:chrono-panier}
 \end{figure}
 
-\subsection{Test du repli}
+\subsubsection{Test du repli}
 \label{sec:res-repli}
 Une panne de la prévision est injectée pendant 180\,s, sur les deux premières rafales
 (figure~\ref{fig:chrono-repli}, tableau~\ref{tab:repli}). C4 détecte l'échec à chaque cycle et passe en mode
@@ -172,7 +168,7 @@ des cycles où C4 a remplacé la consigne prédictive par le plancher.}
 \input{generes/tab_repli}
 \end{table}
 
-\subsection{Compromis coût--SLO et choix du quantile}
+\subsubsection{Compromis coût--SLO et choix du quantile}
 \label{sec:res-quantile}
 La figure~\ref{fig:cout-slo} place chaque exécution dans le plan coût--violation : le HPA occupe le coin bas
 coût, l'hybride le coin haut coût, avec moins de violations dans chaque paire. Le balayage de $q$
@@ -204,7 +200,7 @@ hôte plus chargé). Couv. : couverture, part des cycles où le débit réalisé
 \input{generes/tab_quantile}
 \end{table}
 
-\subsection{Prévision en ligne et surcoût de l'agent}
+\subsubsection{Prévision en ligne et surcoût de l'agent}
 \label{sec:res-surcout}
 La figure~\ref{fig:prevision-en-ligne} compare, pour le \texttt{frontend}, le débit mesuré à la borne haute
 prévue $\kstart$ pas plus tôt. Le début d'une rafale tirée au hasard n'est pas prévisible : la borne le rate
@@ -226,3 +222,37 @@ requêtes Prometheus. Cela représente moins de 1\,\% de la période $\Delta = 1
 qu'elle prévoit ($t+\kstart$) : elle rate le début des rafales, puis extrapole la montée.}
 \label{fig:prevision-en-ligne}
 \end{figure}
+
+\subsubsection{Analyse des résultats}
+\label{sec:analyse}
+\paragraph{Ce que chaque paradigme apporte.} L'ablation sépare clairement les rôles. La prévision apporte la
+latence : l'IA seule réduit la p95 de façon significative, parce qu'elle extrapole une montée dès ses premiers
+cycles au lieu d'attendre qu'elle soit mesurée en entier. Le plancher et la stabilisation apportent la
+fiabilité : avec eux, les violations baissent de façon significative par rapport au HPA, le nombre de
+changements de consigne baisse de 41\,\% par rapport à l'IA seule, et une panne de la prévision devient une
+dégradation gracieuse au lieu d'un gel des réplicas. Aucun des deux ne suffit seul : c'est l'argument central
+d'une architecture hybride, et nos mesures le confirment.
+
+\paragraph{Quand l'agent est-il préférable ?} Le gain est le plus net sur les charges progressives ou
+saisonnières (rampes, trace Wikipédia), où la tendance précède le besoin : zéro violation dans toutes les
+graines, contre des violations pour le HPA et pour l'IA seule. Sur des rafales aux instants aléatoires, le début
+d'une rafale est imprévisible : l'agent ne gagne qu'un à deux cycles, et l'avantage, réel en apparié, est plus
+modeste. Sur une rafale plus rapide que le délai de démarrage (le panier), aucune méthode à réplicas ne suffit :
+il faudrait de la marge permanente ou des réplicas plus rapides à démarrer.
+
+\paragraph{Le coût.} L'agent coûte 40\,\% de réplicas-heures de plus que le HPA. Une partie de cet écart est
+voulue : la cible $\rho^\star = 0{,}5$ et la borne $q = 0{,}9$ protègent la queue de latence. Une autre partie
+vient de la prudence de la borne, qui retombe en retard après un pic. Le balayage de $q$ montre que ce coût
+se règle : $q = 0{,}8$ supprimait déjà les violations sur les graines testées, pour un coût plus faible. À
+l'inverse, nous n'avons pas mesuré un HPA rendu plus prudent (cible plus basse) : il pourrait réduire ses
+violations pour un coût comparable, mais il resterait aveugle au panier et sans anticipation.
+
+\paragraph{Comparaison avec les systèmes existants.} Nous n'avons comparé expérimentalement que le HPA natif,
+la référence que tout cluster Kubernetes possède. KEDA déclenche sur des métriques externes, mais reste
+réactif ; il pourrait utiliser le débit et corriger l'aveuglement au panier, sans anticiper. L'autoscaling
+prédictif d'AWS suppose des motifs journaliers sur plusieurs jours d'historique, absents d'une rafale de
+quelques minutes. Les approches académiques comme FIRM ou Sinan apprennent des politiques plus riches, mais
+demandent des traces et un entraînement lourds, et ne sont pas livrées sous une forme directement
+déployable sur un cluster local. Notre agent occupe une place intermédiaire : il est léger (85\,ms par cycle,
+un seul pod), explicable (chaque décision est tracée avec ses composantes), et sûr par construction.
+

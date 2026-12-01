@@ -1,40 +1,19 @@
-\section{Discussion et limites}
-\label{sec:discussion}
+\section{Conclusion}
+\label{sec:conclusion}
 
-\subsection{Ce que montrent les résultats}
-\paragraph{Ce que chaque paradigme apporte.} L'ablation sépare clairement les rôles. La prévision apporte la
-latence : l'IA seule réduit la p95 de façon significative, parce qu'elle extrapole une montée dès ses premiers
-cycles au lieu d'attendre qu'elle soit mesurée en entier. Le plancher et la stabilisation apportent la
-fiabilité : avec eux, les violations baissent de façon significative par rapport au HPA, le nombre de
-changements de consigne baisse de 41\,\% par rapport à l'IA seule, et une panne de la prévision devient une
-dégradation gracieuse au lieu d'un gel des réplicas. Aucun des deux ne suffit seul : c'est l'argument central
-d'une architecture hybride, et nos mesures le confirment.
+Nous avons conçu, implémenté et évalué un agent hybride d'autoscaling pour microservices. Il combine une
+prévision quantile conformalisée, un contrôle prédictif simplifié et un plancher réactif prioritaire, dans une
+boucle MAPE-K à sept modules. L'ensemble s'installe en une commande sur un poste de travail, avec Online
+Boutique, Linkerd, Prometheus et Locust. Sur 57 exécutions et six campagnes, comparé au HPA natif de
+Kubernetes dans des conditions identiques, l'agent réduit de \val{apparie}{C4vsC1}{abs_violation_s}\,\% la durée
+en violation du SLO ($p = \val{apparie}{C4vsC1}{p_violation_s}$) et de \val{apparie}{C4vsC1}{abs_p95_ms}\,\% la
+latence p95 ($p = \val{apparie}{C4vsC1}{p_p95_ms}$), pour \val{apparie}{C4vsC1}{replicas_heures}\,\% de coût en
+plus. Il ne viole jamais le SLO sur les rampes ni sur une trace Wikipédia jamais vue, se dégrade proprement
+quand la prévision tombe en panne, et voit une saturation que le CPU ne révèle pas. L'ablation montre que la
+prévision apporte la latence et que les règles de sûreté apportent la fiabilité et la stabilité.
 
-\paragraph{Quand l'agent est-il préférable ?} Le gain est le plus net sur les charges progressives ou
-saisonnières (rampes, trace Wikipédia), où la tendance précède le besoin : zéro violation dans toutes les
-graines, contre des violations pour le HPA et pour l'IA seule. Sur des rafales aux instants aléatoires, le début
-d'une rafale est imprévisible : l'agent ne gagne qu'un à deux cycles, et l'avantage, réel en apparié, est plus
-modeste. Sur une rafale plus rapide que le délai de démarrage (le panier), aucune méthode à réplicas ne suffit :
-il faudrait de la marge permanente ou des réplicas plus rapides à démarrer.
-
-\paragraph{Le coût.} L'agent coûte 40\,\% de réplicas-heures de plus que le HPA. Une partie de cet écart est
-voulue : la cible $\rho^\star = 0{,}5$ et la borne $q = 0{,}9$ protègent la queue de latence. Une autre partie
-vient de la prudence de la borne, qui retombe en retard après un pic. Le balayage de $q$ montre que ce coût
-se règle : $q = 0{,}8$ supprimait déjà les violations sur les graines testées, pour un coût plus faible. À
-l'inverse, nous n'avons pas mesuré un HPA rendu plus prudent (cible plus basse) : il pourrait réduire ses
-violations pour un coût comparable, mais il resterait aveugle au panier et sans anticipation.
-
-\paragraph{Comparaison avec les systèmes existants.} Nous n'avons comparé expérimentalement que le HPA natif,
-la référence que tout cluster Kubernetes possède. KEDA déclenche sur des métriques externes, mais reste
-réactif ; il pourrait utiliser le débit et corriger l'aveuglement au panier, sans anticiper. L'autoscaling
-prédictif d'AWS suppose des motifs journaliers sur plusieurs jours d'historique, absents d'une rafale de
-quelques minutes. Les approches académiques comme FIRM ou Sinan apprennent des politiques plus riches, mais
-demandent des traces et un entraînement lourds, et ne sont pas livrées sous une forme directement
-déployable sur un cluster local. Notre agent occupe une place intermédiaire : il est léger (85\,ms par cycle,
-un seul pod), explicable (chaque décision est tracée avec ses composantes), et sûr par construction.
-
-\subsection{Limites de validité}
-
+\subsection{Limites}
+\label{sec:limites}
 \paragraph{Un seul poste, partagé.} Le banc tourne sur un ordinateur portable qui reste utilisé normalement,
 comme l'impose l'énoncé. Le cluster dispose d'environ quatre cœurs effectifs, dont une part importante est
 consommée par les proxys Linkerd, et toute activité de l'hôte se répercute sur la latence de queue. Nous ne
@@ -91,3 +70,9 @@ sont ceux dont les intervalles ne se recouvrent pas ; les autres sont des tendan
 réplicas restent figés à leur dernière valeur, ce qui est sûr à la montée mais pas à la descente. Son compte
 de service ne peut modifier que la sous-ressource \texttt{scale} des \emph{Deployments} du namespace
 \texttt{boutique}, et une sonde de vivacité le redémarre s'il cesse de boucler.
+
+\subsection{Perspectives}
+Plusieurs pistes prolongent ce travail : estimer en ligne la capacité $\mu_s$ et le délai $\Tstart$ ; régler
+$q$ et le poids du coût dans le MPC de façon adaptative, selon la couverture observée ; tenir compte du
+démarrage à froid des réplicas ; valider sur un cluster multi-nœuds avec un générateur en boucle ouverte ; et
+comparer à KEDA sur le même signal de débit.
