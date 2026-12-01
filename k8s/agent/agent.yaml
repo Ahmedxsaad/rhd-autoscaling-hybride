@@ -48,7 +48,7 @@ spec:
             exec: {command: [python, -c, "import os,sys,time; sys.exit(time.time()-os.path.getmtime('/tmp/battement')>60)"]}
             initialDelaySeconds: 60
             periodSeconds: 15
-          resources: {requests: {cpu: 100m, memory: 200Mi}, limits: {cpu: "1", memory: 500Mi}}
+          resources: {requests: {cpu: 100m, memory: 200Mi}, limits: {cpu: "1", memory: 1Gi}}
           volumeMounts:
             - {name: config, mountPath: /config}
             - {name: traces, mountPath: /traces}
