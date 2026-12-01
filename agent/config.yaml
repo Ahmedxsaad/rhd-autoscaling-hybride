@@ -7,7 +7,7 @@ horizon: 6                  # H : nombre de pas prévus (H·Δ > T_start)
 quantile: 0.9               # q : borne haute de la prévision
 rho_cible: 0.5              # ρ* : taux d'utilisation visé par réplica (= cible du HPA natif, 50 %)
 r_min: 1
-r_max: 10
+r_max: 8
 
 # Services pilotés (les autres gardent un nombre fixe de réplicas, avec des limites CPU larges).
 services: [frontend, productcatalogservice, cartservice, recommendationservice, paymentservice]
